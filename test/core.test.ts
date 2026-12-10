@@ -302,3 +302,15 @@ describe('Keychain naming and CLI command', () => {
 });
 
 void profilesRoot;
+
+describe("what's new", () => {
+  it('shows notes newer than the previous version, newest first', async () => {
+    const { notesBetween, majorMinor, WHATS_NEW } = await import('../src/whatsNew');
+    assert.equal(majorMinor('1.12.3'), '1.12');
+    assert.deepEqual(notesBetween('0.1.4', '0.2.0').map((n) => n.version), ['0.2']);
+    assert.deepEqual(notesBetween(undefined, '0.2.5').map((n) => n.version), ['0.2', '0.1']);
+    assert.deepEqual(notesBetween('0.2.0', '0.2.9'), []);
+    const current = majorMinor(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8')).version);
+    assert.ok(WHATS_NEW[current], `src/whatsNew.ts needs an entry for ${current}`);
+  });
+});

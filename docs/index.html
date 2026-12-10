@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Switchboard — Run several Claude Code accounts in VS Code, side by side</title>
+<meta name="description" content="Free, open-source VS Code extension: use a different Claude Code account in every VS Code window at the same time, with one shared conversation history. Never reads your tokens, never edits Claude's settings, reverts cleanly on uninstall.">
+<link rel="canonical" href="https://hanif-mianjee.github.io/claude-switchboard/">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="alternate icon" type="image/png" href="img/icon-256.png">
+<link rel="apple-touch-icon" href="img/icon-256.png">
+<meta property="og:title" content="Claude Switchboard — Every window, its own Claude">
+<meta property="og:description" content="Run several Claude Code accounts in VS Code at the same time: one account per window, one shared conversation history, nothing of Claude's touched.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://hanif-mianjee.github.io/claude-switchboard/img/og-1280x640.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Claude Switchboard: two VS Code windows, each signed in to a different Claude account">
+<meta property="og:url" content="https://hanif-mianjee.github.io/claude-switchboard/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hanif-mianjee.github.io/claude-switchboard/img/og-1280x640.png">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0A0E1A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Claude Switchboard","applicationCategory":"DeveloperApplication","applicationSubCategory":"Visual Studio Code extension","operatingSystem":"macOS, Linux, Windows","softwareVersion":"0.2.0","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Use a different Claude Code account in every VS Code window at the same time, with one shared conversation history.","url":"https://hanif-mianjee.github.io/claude-switchboard/","downloadUrl":"https://marketplace.visualstudio.com/items?itemName=hanifmianjee.claude-switchboard","codeRepository":"https://github.com/hanif-mianjee/claude-switchboard"}
+</script>
+<style>
+  :root{
+    --bg:#0A0E1A; --bg2:#0F1424; --card:#131A2E; --card2:#0E1426;
+    --border:rgba(148,163,184,.14); --border2:rgba(148,163,184,.22);
+    --ink:#F8FAFC; --sub:#94A3B8; --faint:#64748B;
+    --amber:#F5A524; --amber2:#FBBF4D; --violet:#A78BFA; --violet2:#C4B5FD; --teal:#2DD4BF; --red:#F87171;
+    --grad:linear-gradient(95deg,var(--amber) 0%,#E39A6B 45%,var(--violet) 100%);
+    --head:'Space Grotesk',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+  a{color:var(--amber2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  :focus-visible{outline:2px solid var(--amber2);outline-offset:3px;border-radius:6px}
+  h1,h2,h3{font-family:var(--head)}
+  code,kbd,.mono{font-family:var(--mono)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--amber);color:#1A1204;padding:8px 14px;border-radius:8px;font-weight:700}
+  .skip:focus{top:12px}
+
+  /* patch-bay dot backdrop */
+  .bgdots{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:radial-gradient(rgba(148,163,184,.13) 1px,transparent 1.4px);background-size:26px 26px;
+    -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 35%,transparent 100%);
+    mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 35%,transparent 100%)}
+  main,nav,footer{position:relative;z-index:1}
+
+  .btn{display:inline-flex;align-items:center;gap:9px;background:var(--amber);color:#1A1204;font-weight:700;
+    font-family:var(--sans);padding:13px 22px;border-radius:12px;font-size:15.5px;cursor:pointer;border:1px solid transparent;
+    transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+  .btn:hover{text-decoration:none;transform:translateY(-2px);background:var(--amber2);box-shadow:0 12px 32px rgba(245,165,36,.32)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--border2);font-weight:600}
+  .btn.ghost:hover{background:rgba(148,163,184,.08);box-shadow:none;border-color:rgba(148,163,184,.4)}
+  .btn.vio{background:transparent;color:var(--violet2);border:1px solid rgba(167,139,250,.4);font-weight:600}
+  .btn.vio:hover{background:rgba(167,139,250,.1);box-shadow:none}
+  .btn svg{flex:none}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgba(10,14,26,.78);border-bottom:1px solid var(--border)}
+  nav .wrap{display:flex;align-items:center;gap:12px;height:64px}
+  nav .brand{display:inline-flex;align-items:center;gap:11px;color:var(--ink)}
+  nav .brand:hover{text-decoration:none}
+  .logo{width:34px;height:34px;flex:none}
+  nav .name{font-family:var(--head);font-weight:700;font-size:16.5px;letter-spacing:-.2px}
+  nav .sp{flex:1}
+  nav .lk{color:var(--sub);font-weight:500;font-size:14px;margin-left:20px;transition:color .18s ease}
+  nav .lk:hover{color:var(--ink);text-decoration:none}
+  nav .gh{display:inline-flex;align-items:center;gap:7px;margin-left:20px;color:var(--ink);font-weight:600;font-size:14px;
+    border:1px solid var(--border2);padding:7px 14px;border-radius:9px;transition:background .18s ease,border-color .18s ease}
+  nav .gh:hover{background:rgba(148,163,184,.08);border-color:rgba(148,163,184,.4);text-decoration:none}
+  @media (max-width:820px){ nav .lk{display:none} }
+  @media (max-width:400px){ nav .name{font-size:15px} nav .gh span{display:none} }
+
+  /* hero */
+  .hero{text-align:center;padding:80px 0 40px;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;left:28%;top:-240px;transform:translateX(-50%);width:640px;height:520px;
+    background:radial-gradient(closest-side,rgba(245,165,36,.13),transparent);pointer-events:none}
+  .hero::after{content:"";position:absolute;left:72%;top:-200px;transform:translateX(-50%);width:640px;height:520px;
+    background:radial-gradient(closest-side,rgba(167,139,250,.13),transparent);pointer-events:none}
+  .hero .wrap{position:relative;z-index:1}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12.5px;font-weight:500;
+    color:var(--sub);background:rgba(148,163,184,.06);border:1px solid var(--border2);
+    padding:7px 16px;border-radius:20px;margin-bottom:26px}
+  .eyebrow .ver{color:var(--amber2);font-weight:700}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);
+    box-shadow:0 0 0 4px rgba(45,212,191,.18);animation:blink 2.4s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+  h1{font-size:clamp(34px,6.4vw,70px);line-height:1.05;margin:0 0 .4em;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
+  h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:clamp(16.5px,2.1vw,19.5px);color:var(--sub);max-width:660px;margin:0 auto 34px;text-wrap:balance}
+  .lead b{color:var(--ink);font-weight:600}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .note{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px;
+    font-family:var(--mono);font-size:12px;color:var(--faint)}
+  .note .sep{opacity:.5}
+
+  /* ---------- interactive demo ---------- */
+  .demo{max-width:900px;margin:56px auto 0;text-align:left;position:relative}
+  .demo-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:18px;font-family:var(--mono);font-size:12.5px;color:var(--sub)}
+  .demo-ctl .lbl{transition:color .3s ease}
+  .demo-ctl .lbl.on-a{color:var(--amber2)}
+  .demo-ctl .lbl.on-b{color:var(--violet2)}
+  .tog{position:relative;width:66px;height:34px;border-radius:20px;background:var(--card2);border:2px solid #33405F;cursor:pointer;padding:0;flex:none}
+  .tog .knob{position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;
+    background:var(--amber);box-shadow:0 0 18px rgba(245,165,36,.55);transition:transform .45s cubic-bezier(.6,-.2,.3,1.3),background .45s ease,box-shadow .45s ease}
+  .demo[data-acct="b"] .tog .knob{transform:translateX(32px);background:var(--violet);box-shadow:0 0 18px rgba(167,139,250,.6)}
+
+  .vsc{background:#0D1222;border:1px solid var(--border2);border-radius:14px;overflow:hidden;
+    box-shadow:0 30px 90px rgba(2,6,17,.65),0 0 0 1px rgba(255,255,255,.02) inset}
+  .vsc .title{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#0B1020;border-bottom:1px solid var(--border)}
+  .vsc .title .d{width:11px;height:11px;border-radius:50%;background:#2B3550}
+  .vsc .title .t{flex:1;text-align:center;font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-right:40px}
+  .vsc .body{display:grid;grid-template-columns:44px 196px 1fr;min-height:318px}
+  .act{background:#0B1020;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:14px}
+  .act span{width:20px;height:20px;border-radius:5px;background:#1E2740;display:block}
+  .act span.sel{background:none;position:relative}
+  .act span.sel::before{content:"";position:absolute;left:-12px;top:-2px;bottom:-2px;width:2px;background:var(--ink);border-radius:2px}
+  .side{background:#0E1426;border-right:1px solid var(--border);padding:12px 0;font-size:12.5px}
+  .side .hd{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);padding:0 14px 10px}
+  .acc{display:flex;align-items:center;gap:9px;padding:7px 14px;transition:background .3s ease}
+  .acc .ic{width:16px;height:16px;flex:none}
+  .acc .nm{font-weight:600}
+  .acc .ds{font-family:var(--mono);font-size:10px;color:var(--faint);margin-left:auto;white-space:nowrap;opacity:0;transition:opacity .3s ease}
+  .acc.a .ic{color:var(--amber)} .acc.b .ic{color:var(--violet)}
+  .demo[data-acct="a"] .acc.a,.demo[data-acct="b"] .acc.b{background:rgba(148,163,184,.08)}
+  .demo[data-acct="a"] .acc.a .ds,.demo[data-acct="b"] .acc.b .ds{opacity:1}
+  .acc.add{color:var(--faint);font-size:12px}
+  .chat{padding:16px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .chat .ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .chat .ch b{font-family:var(--head);font-size:14px}
+  .who{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid;transition:color .35s ease,border-color .35s ease,background .35s ease}
+  .demo[data-acct="a"] .who{color:var(--amber2);border-color:rgba(245,165,36,.35);background:rgba(245,165,36,.07)}
+  .demo[data-acct="b"] .who{color:var(--violet2);border-color:rgba(167,139,250,.38);background:rgba(167,139,250,.08)}
+  .sess-h{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
+  .same{color:var(--teal);text-transform:none;letter-spacing:0;font-size:10.5px;opacity:0;transition:opacity .35s ease}
+  .demo.pulse .same{opacity:1}
+  .sess{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .sess li{display:flex;gap:10px;align-items:center;padding:9px 12px;font-size:13px;border-top:1px solid var(--border);background:var(--card2);transition:background .5s ease}
+  .sess li:first-child{border-top:0}
+  .sess li .tm{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--faint);white-space:nowrap}
+  .sess li svg{color:var(--faint);flex:none}
+  .demo.pulse .sess li{background:rgba(45,212,191,.07)}
+  .bubble{font-size:13px;color:var(--sub);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+  .bubble b{color:var(--ink)}
+  .status{display:flex;align-items:center;height:26px;font-family:var(--mono);font-size:11px;color:#C7D0E0;background:#141B31;border-top:1px solid var(--border)}
+  .sbi{display:inline-flex;align-items:center;gap:6px;height:100%;padding:0 10px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+  .sbi.acct{font-weight:700;transition:color .35s ease,background .35s ease}
+  .demo[data-acct="a"] .sbi.acct{color:var(--amber2)}
+  .demo[data-acct="b"] .sbi.acct{color:var(--violet2)}
+  .sbi.acct:hover{background:rgba(255,255,255,.07)}
+  .status .rt{margin-left:auto;display:flex;gap:14px;padding-right:12px;color:var(--faint)}
+  .spin{width:11px;height:11px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:var(--ink);display:none;animation:rot .8s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+  .demo.busy .spin{display:inline-block}
+  .demo.busy .sbi.acct .ai{display:none}
+  .restart{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s ease;
+    font-family:var(--mono);font-size:12px;color:var(--sub)}
+  .chatwrap{position:relative}
+  .demo.busy .chat{opacity:.35;transition:opacity .2s ease}
+  .demo.busy .restart{opacity:1}
+  .demo-cap{text-align:center;margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+  .demo-cap b{color:var(--sub);font-weight:500}
+  @media (max-width:760px){
+    .vsc .body{grid-template-columns:36px 1fr}
+    .side{display:none}
+    .act span{width:16px;height:16px}
+    .status .rt{display:none}
+  }
+
+  /* sections */
+  section{padding:88px 0}
+  .kicker{font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--amber2);text-align:center;
+    letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+  h2{font-size:clamp(27px,3.8vw,42px);letter-spacing:-.03em;margin:0 0 14px;text-align:center;font-weight:700;line-height:1.15;text-wrap:balance}
+  h2 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--sub);text-align:center;max-width:640px;margin:0 auto 46px;font-size:16.5px;text-wrap:balance}
+
+  /* problem/solution */
+  .ps{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:940px;margin:0 auto}
+  .ps .col{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+  .ps .col h3{margin:0;padding:14px 20px;font-size:15px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;background:var(--card2)}
+  .ps .before h3{color:#FCA5A5}.ps .after h3{color:var(--teal)}
+  .ps ul{list-style:none;margin:0;padding:8px 0}
+  .ps li{display:flex;gap:12px;padding:9px 20px;font-size:14.5px;color:var(--sub);line-height:1.5}
+  .ps li .m{font-family:var(--mono);font-weight:700;flex:none;width:12px}
+  .ps .before li .m{color:var(--red)}.ps .after li .m{color:var(--teal)}
+  .ps .after li{color:#D6DEEA}
+  @media (max-width:760px){ .ps{grid-template-columns:1fr} }
+
+  /* features */
+  .feats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .feat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;
+    transition:border-color .18s ease,transform .18s ease}
+  .feat:hover{border-color:rgba(245,165,36,.32);transform:translateY(-2px)}
+  .feat:nth-child(even):hover{border-color:rgba(167,139,250,.38)}
+  .feat .ic{width:40px;height:40px;border-radius:11px;background:rgba(245,165,36,.09);border:1px solid rgba(245,165,36,.24);
+    display:flex;align-items:center;justify-content:center;color:var(--amber2);margin-bottom:15px}
+  .feat:nth-child(even) .ic{background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.28);color:var(--violet2)}
+  .feat h3{margin:0 0 7px;font-size:16px;letter-spacing:-.01em}
+  .feat p{margin:0;color:var(--sub);font-size:14px}
+  .feat code,.feat kbd{font-size:.86em;background:rgba(148,163,184,.1);padding:1px 6px;border-radius:5px;color:var(--ink)}
+  @media (max-width:980px){ .feats{grid-template-columns:1fr 1fr} }
+  @media (max-width:560px){ .feats{grid-template-columns:1fr} }
+
+  /* steps */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .step{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px 24px;position:relative}
+  .step .n{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--faint);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+  .step .n i{font-style:normal;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    color:#1A1204;background:var(--amber)}
+  .step:nth-child(2) .n i{background:#E39A6B}
+  .step:nth-child(3) .n i{background:var(--violet)}
+  .step h3{margin:0 0 8px;font-size:17.5px;letter-spacing:-.02em}
+  .step p{margin:0;color:var(--sub);font-size:14.5px}
+  .step code{font-size:.86em;background:rgba(148,163,184,.1);padding:1px 6px;border-radius:5px;color:var(--ink);word-break:break-word}
+  @media (max-width:820px){ .grid3{grid-template-columns:1fr} }
+  .figure{margin:36px auto 0;max-width:980px}
+  .shot{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--border2);background:var(--card2);
+    box-shadow:0 24px 70px rgba(2,6,17,.55)}
+  .figure figcaption{text-align:center;color:var(--faint);font-size:13px;margin-top:12px}
+
+  /* gallery */
+  .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .gal figure{margin:0}
+  .gal button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px}
+  .gal img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:1px solid var(--border2);background:var(--card2);
+    transition:transform .2s ease,border-color .2s ease}
+  .gal button:hover img{transform:translateY(-3px);border-color:rgba(245,165,36,.4)}
+  .gal figcaption{font-size:13.5px;color:var(--sub);margin-top:10px}
+  .gal figcaption b{color:var(--ink);font-weight:600;display:block;font-family:var(--head);font-size:14.5px}
+  @media (max-width:900px){ .gal{grid-template-columns:1fr 1fr} }
+  @media (max-width:560px){ .gal{grid-template-columns:1fr} }
+  dialog.lb{border:0;padding:0;background:transparent;max-width:min(1280px,94vw);max-height:92vh}
+  dialog.lb::backdrop{background:rgba(5,8,16,.86);backdrop-filter:blur(4px)}
+  dialog.lb img{display:block;max-width:100%;max-height:84vh;border-radius:12px;border:1px solid var(--border2)}
+  dialog.lb p{color:var(--sub);text-align:center;margin:10px 0 0;font-size:14px}
+  dialog.lb .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:1px solid var(--border2);
+    background:rgba(10,14,26,.85);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+
+  /* trust */
+  .trust{display:grid;grid-template-columns:1fr 1.25fr;gap:22px;align-items:start}
+  .never{background:linear-gradient(180deg,rgba(45,212,191,.06),transparent 70%),var(--card);border:1px solid rgba(45,212,191,.22);
+    border-radius:18px;padding:28px 26px}
+  .never h3{margin:0 0 6px;font-size:19px;display:flex;align-items:center;gap:10px}
+  .never h3 svg{color:var(--teal)}
+  .never > p{color:var(--sub);margin:0 0 16px;font-size:14.5px}
+  .never ul{list-style:none;margin:0;padding:0}
+  .never li{display:flex;gap:11px;padding:8px 0;border-top:1px solid var(--border);font-size:14.5px;color:#D6DEEA}
+  .never li:first-child{border-top:0}
+  .never li svg{flex:none;color:var(--teal);margin-top:3px}
+  .never li span{color:var(--sub)}
+  .never .more{margin:16px 0 0;font-size:14px}
+  .cmp{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+  .cmp table{width:100%;border-collapse:collapse;font-size:14px}
+  .cmp caption{text-align:left;padding:18px 20px 6px;font-family:var(--head);font-weight:700;font-size:17px;color:var(--ink)}
+  .cmp th,.cmp td{padding:12px 16px;text-align:left;vertical-align:top;border-top:1px solid var(--border)}
+  .cmp thead th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:500;border-top:0;padding-top:10px}
+  .cmp tbody th{font-weight:600;color:var(--ink);width:30%}
+  .cmp td.bad{color:#FCA5A5}
+  .cmp td.good{color:#B7F5EC}
+  .cmp td .t{display:inline-block;font-family:var(--mono);font-weight:700;margin-right:6px}
+  .cmp td.bad .t{color:var(--red)} .cmp td.good .t{color:var(--teal)}
+  @media (max-width:900px){ .trust{grid-template-columns:1fr} }
+  @media (max-width:560px){ .cmp table{font-size:13px} .cmp th,.cmp td{padding:10px 11px} .cmp tbody th{width:auto} }
+
+  /* install */
+  .inst{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;display:flex;flex-direction:column}
+  .card h3{margin:0 0 4px;font-size:17px}
+  .card .for{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-bottom:12px}
+  .card p{color:var(--sub);font-size:14px;margin:0 0 18px;flex:1}
+  .card pre{margin:0 0 16px;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:11px 12px;
+    font-family:var(--mono);font-size:12px;color:#D6DEEA;white-space:pre-wrap;word-break:break-all}
+  .card .btn{align-self:flex-start;padding:10px 16px;font-size:14px}
+  @media (max-width:900px){ .inst{grid-template-columns:1fr} }
+  .tip{max-width:760px;margin:26px auto 0;text-align:center;color:var(--sub);font-size:14.5px}
+  .tip kbd{font-size:.86em;background:rgba(148,163,184,.12);border:1px solid var(--border2);border-bottom-width:2px;padding:1px 7px;border-radius:6px;color:var(--ink)}
+
+  /* faq */
+  .faq{max-width:800px;margin:0 auto}
+  .faq details{background:var(--card);border:1px solid var(--border);border-radius:13px;margin-bottom:10px;transition:border-color .18s ease}
+  .faq details[open]{border-color:var(--border2)}
+  .faq summary{cursor:pointer;list-style:none;padding:17px 52px 17px 20px;font-family:var(--head);font-weight:600;font-size:16px;position:relative}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-family:var(--mono);color:var(--amber2);font-size:20px;transition:transform .2s ease}
+  .faq details[open] summary::after{content:"−"}
+  .faq .a{padding:0 20px 18px;color:var(--sub);font-size:15px}
+  .faq .a p{margin:0 0 8px}
+  .faq code{font-size:.86em;background:rgba(148,163,184,.1);padding:1px 6px;border-radius:5px;color:var(--ink)}
+
+  /* final */
+  .final{text-align:center;padding:96px 0 100px}
+  .final .term{font-family:var(--mono);font-size:clamp(14px,2.2vw,18px);color:var(--sub);margin-bottom:30px}
+  .final .term .p{color:var(--amber2)}
+  .final .term .c{color:var(--ink)}
+  .final .term .v{color:var(--violet2)}
+
+  footer{border-top:1px solid var(--border);padding:36px 0 30px;color:var(--faint);font-size:13.5px}
+  footer .row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  footer .sp{flex:1}
+  footer a{color:var(--sub);transition:color .18s ease}
+  footer a:hover{color:var(--ink)}
+  footer .brandline{display:inline-flex;align-items:center;gap:9px;color:var(--ink);font-family:var(--head);font-weight:700}
+  footer .brandline .ver{font-family:var(--mono);font-weight:500;font-size:12px;color:var(--faint)}
+  footer .legal{margin:18px 0 0;font-size:12.5px;color:var(--faint);line-height:1.6}
+
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  .no-js .reveal{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none!important;animation:none!important}
+    .reveal{opacity:1;transform:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body class="no-js">
+<a class="skip" href="#main">Skip to content</a>
+<div class="bgdots" aria-hidden="true"></div>
+
+<!-- shared SVG symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="lg-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A2340"/><stop offset="1" stop-color="#0A0E1A"/></linearGradient>
+    <linearGradient id="lg-knob" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5A524"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
+  </defs>
+  <symbol id="logo" viewBox="0 0 128 128">
+    <rect x="2" y="2" width="124" height="124" rx="28" fill="url(#lg-bg)"/>
+    <rect x="2.5" y="2.5" width="123" height="123" rx="27.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.1"/>
+    <rect x="20" y="49" width="88" height="38" rx="19" fill="#0A0E1A" stroke="#33405F" stroke-width="3"/>
+    <circle cx="39" cy="68" r="6" fill="#33405F"/>
+    <circle cx="89" cy="68" r="13.5" fill="url(#lg-knob)"/>
+    <path d="M36 17 Q36 31 50 31 Q36 31 36 45 Q36 31 22 31 Q36 31 36 17 Z" fill="#F5A524"/>
+    <path d="M94 93 Q94 103 104 103 Q94 103 94 113 Q94 103 84 103 Q94 103 94 93 Z" fill="#A78BFA"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<nav aria-label="Main"><div class="wrap">
+  <a class="brand" href="#top" aria-label="Claude Switchboard home">
+    <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+    <span class="name">Claude Switchboard</span>
+  </a>
+  <span class="sp"></span>
+  <a class="lk" href="#features">Features</a>
+  <a class="lk" href="#how">How it works</a>
+  <a class="lk" href="#trust">Trust</a>
+  <a class="lk" href="#install">Install</a>
+  <a class="lk" href="#faq">FAQ</a>
+  <a class="gh" href="https://github.com/hanif-mianjee/claude-switchboard" target="_blank" rel="noopener">
+    <svg width="15" height="15" aria-hidden="true"><use href="#i-gh"/></svg><span>GitHub</span>
+  </a>
+</div></nav>
+
+<main id="main">
+<header class="hero" id="top"><div class="wrap">
+  <span class="eyebrow"><span class="dot" aria-hidden="true"></span><span class="ver">v0.2.0</span><span aria-hidden="true">·</span>VS Code extension for Claude Code</span>
+  <h1>Every window,<br> <span class="g">its own Claude.</span></h1>
+  <p class="lead">Run several Claude Code accounts in VS Code <b>at the same time</b>: one account per window, <b>one shared conversation history</b>, and nothing of Claude’s touched. No more signing out and back in.</p>
+  <div class="cta">
+    <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=hanifmianjee.claude-switchboard" target="_blank" rel="noopener">
+      <svg width="17" height="17" aria-hidden="true"><use href="#i-dl"/></svg>Install for VS Code
+    </a>
+    <a class="btn vio" href="https://open-vsx.org/extension/hanifmianjee/claude-switchboard" target="_blank" rel="noopener">Open VSX · Cursor, VSCodium</a>
+    <a class="btn ghost" href="https://github.com/hanif-mianjee/claude-switchboard" target="_blank" rel="noopener">
+      <svg width="16" height="16" aria-hidden="true"><use href="#i-gh"/></svg>View on GitHub
+    </a>
+  </div>
+  <div class="note"><span>free</span><span class="sep">·</span><span>open source (MIT)</span><span class="sep">·</span><span>no network</span><span class="sep">·</span><span>no telemetry</span><span class="sep">·</span><span>~2k lines, zero dependencies</span></div>
+
+  <!-- interactive demo -->
+  <div class="demo" id="demo" data-acct="a">
+    <div class="demo-ctl">
+      <span class="lbl on-a" id="lbl-a">Personal</span>
+      <button class="tog" id="tog" type="button" role="switch" aria-checked="false" aria-label="Switch the demo window between the Personal and Work accounts"><span class="knob"></span></button>
+      <span class="lbl" id="lbl-b">Work</span>
+    </div>
+    <div class="vsc" role="img" aria-label="A VS Code window. The Claude Switchboard sidebar lists two accounts, Personal and Work. Switching the account changes the status bar and the signed-in email, while the Claude Code session list stays the same.">
+      <div class="title" aria-hidden="true"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">my-app — Visual Studio Code</span></div>
+      <div class="body" aria-hidden="true">
+        <div class="act"><span></span><span class="sel"><svg width="20" height="20"><use href="#logo"/></svg></span><span></span><span></span></div>
+        <div class="side">
+          <div class="hd">CLAUDE SWITCHBOARD · ACCOUNTS</div>
+          <div class="acc a"><svg class="ic"><use href="#i-user"/></svg><span class="nm">Personal</span><span class="ds">✓ this window</span></div>
+          <div class="acc b"><svg class="ic"><use href="#i-brief"/></svg><span class="nm">Work</span><span class="ds">✓ this window</span></div>
+          <div class="acc add"><span>＋ Add account…</span></div>
+        </div>
+        <div class="chatwrap">
+          <div class="chat">
+            <div class="ch"><b>Claude Code</b><span class="who" id="who">alex@personal.dev · Pro</span></div>
+            <div class="sess-h">Recent sessions <span class="same">✓ same history in every account</span></div>
+            <ul class="sess">
+              <li><svg width="14" height="14"><use href="#i-chat"/></svg>Refactor the sync job<span class="tm">2h ago</span></li>
+              <li><svg width="14" height="14"><use href="#i-chat"/></svg>Fix the flaky login test<span class="tm">yesterday</span></li>
+              <li><svg width="14" height="14"><use href="#i-chat"/></svg>Draft the migration plan<span class="tm">Mon</span></li>
+            </ul>
+            <div class="bubble"><b>You:</b> continue where we left off on the sync job</div>
+          </div>
+          <div class="restart">restarting extensions in this window…</div>
+        </div>
+      </div>
+      <div class="status">
+        <button class="sbi acct" id="sbi" type="button" aria-label="Status bar: Claude account. Click to switch (demo)">
+          <span class="spin" aria-hidden="true"></span><svg class="ai" width="12" height="12" aria-hidden="true"><use href="#i-user"/></svg><span id="sbn">Personal</span>
+        </button>
+        <span class="rt" aria-hidden="true"><span>Ln 12, Col 4</span><span>UTF-8</span><span>TypeScript</span></span>
+      </div>
+    </div>
+    <p class="demo-cap">Click the switch or the status bar. <b>Another window can stay on the other account at the same time.</b></p>
+    <p class="sr" aria-live="polite" id="live"></p>
+  </div>
+</div></header>
+
+<section id="problem"><div class="wrap reveal">
+  <p class="kicker">the problem</p>
+  <h2>Two Claude accounts. One login at a time.</h2>
+  <p class="sub">Work account, personal account, a client’s seat. Claude Code in VS Code keeps one login for every window, so switching means signing out, signing in and losing your place, many times a day.</p>
+  <div class="ps">
+    <div class="col before">
+      <h3><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Without Switchboard</h3>
+      <ul>
+        <li><span class="m">−</span>Sign out, sign in, approve the browser prompt. Repeat.</li>
+        <li><span class="m">−</span>Every VS Code window is stuck on the same account.</li>
+        <li><span class="m">−</span>Workarounds swap login files and break when the token refreshes.</li>
+        <li><span class="m">−</span>Separate config folders hide your old conversations.</li>
+      </ul>
+    </div>
+    <div class="col after">
+      <h3><svg width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>With Switchboard</h3>
+      <ul>
+        <li><span class="m">+</span>Sign in to each account once. It stays signed in.</li>
+        <li><span class="m">+</span>Work in one window, Personal in another, both at once.</li>
+        <li><span class="m">+</span>Claude Code keeps each login itself; nothing is swapped.</li>
+        <li><span class="m">+</span>Every account sees every conversation. Resume any of them.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <p class="kicker reveal">features</p>
+  <h2 class="reveal">Simple to use. <span class="g">Hard to break.</span></h2>
+  <p class="sub reveal">Everything is one click from the status bar, the sidebar or the command palette.</p>
+  <div class="feats">
+    <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="9" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="9" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+      <h3>One account per window</h3><p>Each VS Code window picks its own Claude account, and several can run at the same time. The choice survives restarts.</p></div>
+    <div class="feat reveal"><span class="ic"><svg width="19" height="19" aria-hidden="true"><use href="#i-chat"/></svg></span>
+      <h3>One shared history</h3><p>Conversations, settings, <code>CLAUDE.md</code>, skills, agents and plugins are shared by every account. Switching never hides a chat.</p></div>
+    <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="15" width="20" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="1.4" fill="currentColor"/><path d="M5 4h14M5 9h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <h3>Always visible</h3><p>The status bar shows the window’s account in its colour, and lights up when it still needs a sign-in. Switch with <kbd>⌘⌥⇧C</kbd> or the sidebar.</p></div>
+    <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <h3>Edit Account</h3><p>Name, colour and icon (Work, Home, Startup, Lab…), sign-in, new-window default and folder rules, all in one menu.</p></div>
+    <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+      <h3>Folder rules</h3><p>Point <code>~/code/client-x</code> at the Client X account and every project in it opens with that account, hands-free.</p></div>
+    <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 6-6-6-6M12 19h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <h3>Terminals follow along</h3><p>Integrated terminals use the window’s account, so <code>claude</code> in the terminal matches the panel. Copy a ready command for any other terminal.</p></div>
+    <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <h3>Doctor</h3><p>Checks links, logins and anything that could override the account, and repairs what it can in one click, never overwriting your data.</p></div>
+    <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <h3>Clean uninstall</h3><p>Uninstalling removes the extra accounts and their logins and leaves <code>~/.claude</code> exactly as it was, conversations included.</p></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <p class="kicker reveal">how it works</p>
+  <h2 class="reveal">Built on what Claude Code already does</h2>
+  <p class="sub reveal">No swapping, no patching, no wrappers. Switchboard sets one environment variable in the right place and lets Claude Code do the rest.</p>
+  <div class="grid3">
+    <div class="step reveal"><span class="n"><i>1</i>per window</span><h3>Each window gets its own folder</h3><p>Every VS Code window runs its own extension host. Switchboard starts first and sets <code>CLAUDE_CONFIG_DIR</code> for that window only, before Claude Code starts.</p></div>
+    <div class="step reveal"><span class="n"><i>2</i>per account</span><h3>Claude Code keeps each login</h3><p>Claude Code stores a separate login for every config folder (a Keychain item per folder on macOS). Switchboard never reads, copies or swaps a token.</p></div>
+    <div class="step reveal"><span class="n"><i>3</i>shared</span><h3>History stays in one place</h3><p>Each account folder links back to <code>~/.claude</code> for conversations, settings, skills and plugins. Only the login and account data stay separate.</p></div>
+  </div>
+  <figure class="figure reveal">
+    <img class="shot" src="img/screenshot-6-how-it-works.png" width="1280" height="800" loading="lazy" decoding="async"
+      alt="Diagram: two VS Code windows each set a different CLAUDE_CONFIG_DIR, each account folder holds its own login, and both link to the shared ~/.claude conversation history.">
+    <figcaption>Two windows, two logins, one history. <a href="https://github.com/hanif-mianjee/claude-switchboard/blob/main/docs/HOW_IT_WORKS.md" target="_blank" rel="noopener">Read the full design →</a></figcaption>
+  </figure>
+</div></section>
+
+<section id="screens"><div class="wrap">
+  <p class="kicker reveal">screenshots</p>
+  <h2 class="reveal">A closer look</h2>
+  <p class="sub reveal">Click any screenshot to enlarge it.</p>
+  <div class="gal">
+    <figure class="reveal"><button type="button" data-full="img/screenshot-1-two-windows.png" aria-label="Enlarge: two windows, two accounts">
+      <img src="img/screenshot-1-two-windows.png" width="1280" height="800" loading="lazy" decoding="async" alt="Two VS Code windows side by side, one on the Personal account and one on the Work account."></button>
+      <figcaption><b>Two windows, two accounts</b>Both chatting at the same time.</figcaption></figure>
+    <figure class="reveal"><button type="button" data-full="img/screenshot-2-status-bar.png" aria-label="Enlarge: status bar">
+      <img src="img/screenshot-2-status-bar.png" width="1280" height="800" loading="lazy" decoding="async" alt="The status bar account item with its tooltip showing email, organisation and plan."></button>
+      <figcaption><b>Status bar</b>Account, colour and plan at a glance.</figcaption></figure>
+    <figure class="reveal"><button type="button" data-full="img/screenshot-3-sidebar.png" aria-label="Enlarge: accounts sidebar">
+      <img src="img/screenshot-3-sidebar.png" width="1280" height="800" loading="lazy" decoding="async" alt="The Claude Switchboard sidebar listing accounts with their emails and folder rules."></button>
+      <figcaption><b>Accounts sidebar</b>Every account, with folder rules underneath.</figcaption></figure>
+    <figure class="reveal"><button type="button" data-full="img/screenshot-4-switcher.png" aria-label="Enlarge: account switcher">
+      <img src="img/screenshot-4-switcher.png" width="1280" height="800" loading="lazy" decoding="async" alt="The account switcher quick pick listing accounts, with Add account and Doctor actions."></button>
+      <figcaption><b>Switcher</b>⌘⌥⇧C from anywhere.</figcaption></figure>
+    <figure class="reveal"><button type="button" data-full="img/screenshot-5-edit-account.png" aria-label="Enlarge: edit account">
+      <img src="img/screenshot-5-edit-account.png" width="1280" height="800" loading="lazy" decoding="async" alt="The Edit Account menu with name, colour, icon, sign-in, new windows and folder rules."></button>
+      <figcaption><b>Edit Account</b>Everything about an account in one menu.</figcaption></figure>
+    <figure class="reveal"><button type="button" data-full="img/screenshot-6-how-it-works.png" aria-label="Enlarge: how it works">
+      <img src="img/screenshot-6-how-it-works.png" width="1280" height="800" loading="lazy" decoding="async" alt="Diagram of separate logins per account and one shared conversation history."></button>
+      <figcaption><b>How it works</b>Separate logins, shared history.</figcaption></figure>
+  </div>
+  <dialog class="lb" id="lb" aria-label="Screenshot">
+    <button class="x" type="button" id="lb-x" aria-label="Close">×</button>
+    <img id="lb-img" src="" alt="">
+    <p id="lb-cap"></p>
+  </dialog>
+</div></section>
+
+<section id="trust"><div class="wrap">
+  <p class="kicker reveal">trust</p>
+  <h2 class="reveal">Your accounts deserve <span class="g">boring, careful code</span></h2>
+  <p class="sub reveal">It handles access to paid AI accounts, so it is designed to need as little trust as possible, and the source is short enough to read in an afternoon.</p>
+  <div class="trust">
+    <div class="never reveal">
+      <h3><svg width="22" height="22" aria-hidden="true"><use href="#i-shield"/></svg>What it never does</h3>
+      <p>Public promises, checked by tests where possible.</p>
+      <ul>
+        <li><svg width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg><div>Never reads, copies or swaps a token. <span>It only asks whether a login exists.</span></div></li>
+        <li><svg width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg><div>Never writes Claude Code’s settings. <span>No <code>claudeCode.*</code>, no <code>~/.claude/settings.json</code>, no <code>~/.claude.json</code>.</span></div></li>
+        <li><svg width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg><div>Never runs a shell with your input. <span>One fixed program, argument arrays only.</span></div></li>
+        <li><svg width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg><div>No network, no telemetry, no runtime dependencies.</div></li>
+        <li><svg width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg><div>Deletes nothing outside <code>~/.claude-switchboard</code>. <span>Links are never followed.</span></div></li>
+        <li><svg width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg><div>No workspace can change its behaviour. <span>All settings are user-level.</span></div></li>
+      </ul>
+      <p class="more"><a href="https://github.com/hanif-mianjee/claude-switchboard/blob/main/SECURITY.md" target="_blank" rel="noopener">Read the security model →</a></p>
+    </div>
+    <div class="cmp reveal">
+      <table>
+        <caption>Compared with typical account switchers</caption>
+        <thead><tr><th scope="col">Common problem</th><th scope="col">Typical switcher</th><th scope="col">Claude Switchboard</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Login on macOS</th><td class="bad"><span class="t">✗</span>Swaps login files; the Keychain login doesn’t follow</td><td class="good"><span class="t">✓</span>Claude Code keeps a Keychain login per account folder</td></tr>
+          <tr><th scope="row">Conversation history</th><td class="bad"><span class="t">✗</span>Split per account; old chats seem lost</td><td class="good"><span class="t">✓</span>One shared history for every account</td></tr>
+          <tr><th scope="row">After uninstall</th><td class="bad"><span class="t">✗</span>Leftover Claude settings can break Claude Code</td><td class="good"><span class="t">✓</span>Writes no Claude setting; uninstall reverts everything</td></tr>
+          <tr><th scope="row">Scope of a switch</th><td class="bad"><span class="t">✗</span>Repoints <code>~/.claude</code> for the whole machine</td><td class="good"><span class="t">✓</span>Changes one window; <code>~/.claude</code> untouched</td></tr>
+          <tr><th scope="row">Several accounts at once</th><td class="bad"><span class="t">✗</span>One account for all windows</td><td class="good"><span class="t">✓</span>A different account in every window</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <p class="kicker reveal">install</p>
+  <h2 class="reveal">Up and running in a minute</h2>
+  <p class="sub reveal">Install, add your second account, sign in once with Claude Code’s own sign-in screen. Your existing account is listed as <b>Default</b> and is never changed.</p>
+  <div class="inst">
+    <div class="card reveal"><h3>VS Code Marketplace</h3><div class="for">Visual Studio Code</div>
+      <p>Search for “Claude Switchboard” in the Extensions view, or install from the Marketplace page.</p>
+      <pre>code --install-extension hanifmianjee.claude-switchboard</pre>
+      <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=hanifmianjee.claude-switchboard" target="_blank" rel="noopener">Open Marketplace</a></div>
+    <div class="card reveal"><h3>Open VSX</h3><div class="for">Cursor · VSCodium · Windsurf</div>
+      <p>For editors that use the Open VSX registry. Search for “Claude Switchboard” in their Extensions view.</p>
+      <pre>ovsx get hanifmianjee.claude-switchboard</pre>
+      <a class="btn vio" href="https://open-vsx.org/extension/hanifmianjee/claude-switchboard" target="_blank" rel="noopener">Open VSX page</a></div>
+    <div class="card reveal"><h3>From a VSIX file</h3><div class="for">Any VS Code–based editor</div>
+      <p>Download the <code>.vsix</code> from GitHub Releases (or build it yourself) and install it from the command line.</p>
+      <pre>code --install-extension claude-switchboard-&lt;version&gt;.vsix</pre>
+      <a class="btn ghost" href="https://github.com/hanif-mianjee/claude-switchboard/releases" target="_blank" rel="noopener">GitHub Releases</a></div>
+  </div>
+  <p class="tip reveal">Then run <kbd>Claude Switchboard: Add Account…</kbd> or press <kbd>⌘⌥⇧C</kbd> (<kbd>Ctrl+Alt+Shift+C</kbd>). New to it? Read the <a href="https://github.com/hanif-mianjee/claude-switchboard/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener">user guide</a>.</p>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <p class="kicker reveal">faq</p>
+  <h2 class="reveal">Questions, answered</h2>
+  <div class="faq reveal">
+    <details><summary>Is this an official Anthropic extension?</summary><div class="a"><p>No. Claude Switchboard is an independent, open-source project. It is not affiliated with or endorsed by Anthropic. It works alongside the official Claude Code extension without modifying it.</p></div></details>
+    <details><summary>Will I lose any conversations?</summary><div class="a"><p>No. Every account shares <code>~/.claude/projects</code>, so all conversations appear in every account and can be resumed from any of them. Deleting an account or uninstalling keeps them too, and Doctor merges back anything that ever ended up outside the shared folder, without overwriting.</p></div></details>
+    <details><summary>Does it read or store my tokens?</summary><div class="a"><p>Never. Sign-in is Claude Code’s own. Claude Code stores each account’s login itself (in the macOS Keychain, or a file in that account’s folder on Linux and Windows). Switchboard only checks whether a login exists, and deletes it when you delete that account.</p></div></details>
+    <details><summary>What happens when I uninstall?</summary><div class="a"><p>It removes the extra accounts’ folders and logins, removes empty folders it created, and deletes <code>~/.claude-switchboard</code>. Your Default account, <code>~/.claude</code>, <code>~/.claude.json</code> and every conversation stay exactly as they were. You can also do this any time with <b>Remove All Switchboard Data…</b>.</p></div></details>
+    <details><summary>Does switching restart anything?</summary><div class="a"><p>Switching restarts the extensions in that window only (about a second), so Claude Code picks up the new account. Open editors stay, and other windows are not affected. A reply that is streaming at that moment is interrupted, and Claude Code offers to continue it.</p></div></details>
+    <details><summary>Does it work in Cursor, VSCodium or Windsurf?</summary><div class="a"><p>It is published on Open VSX for editors that use it. It needs the Claude Code extension in the same editor, because it works by setting Claude Code’s config folder per window.</p></div></details>
+    <details><summary>Remote SSH, WSL or Dev Containers?</summary><div class="a"><p>Switchboard runs where Claude Code runs. In a remote window, accounts and logins live on the remote machine, so add and sign in to them there.</p></div></details>
+    <details><summary>Does it work on Windows and Linux?</summary><div class="a"><p>Yes. On Windows, folders are shared with junctions (no admin rights needed). Sharing individual files needs Developer Mode; without it, conversations are still shared and Doctor tells you which files aren’t.</p></div></details>
+  </div>
+  <p class="tip reveal">More answers in <a href="https://github.com/hanif-mianjee/claude-switchboard/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener">troubleshooting</a>.</p>
+</div></section>
+
+<section class="final"><div class="wrap reveal">
+  <div class="term"><span class="p">$</span> <span class="c">code --install-extension</span> <span class="v">hanifmianjee.claude-switchboard</span></div>
+  <h2 style="margin-bottom:28px">Stop signing out. <span class="g">Start switching.</span></h2>
+  <div class="cta">
+    <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=hanifmianjee.claude-switchboard" target="_blank" rel="noopener">
+      <svg width="17" height="17" aria-hidden="true"><use href="#i-dl"/></svg>Install for VS Code
+    </a>
+    <a class="btn ghost" href="https://github.com/hanif-mianjee/claude-switchboard" target="_blank" rel="noopener">Star on GitHub</a>
+  </div>
+  <p style="margin:26px auto 0;max-width:480px;color:var(--faint);font-size:14px">Found a bug or have an idea? <a href="https://github.com/hanif-mianjee/claude-switchboard/issues" target="_blank" rel="noopener">Open an issue</a>. Contributions are welcome.</p>
+</div></section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <span class="brandline"><svg width="24" height="24" aria-hidden="true"><use href="#logo"/></svg>Claude Switchboard <span class="ver">v0.2.0</span></span>
+      <span class="sp"></span>
+      <a href="https://github.com/hanif-mianjee/claude-switchboard" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/hanif-mianjee/claude-switchboard/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener">User guide</a>
+      <a href="https://github.com/hanif-mianjee/claude-switchboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+      <a href="https://github.com/hanif-mianjee/claude-switchboard/issues" target="_blank" rel="noopener">Issues</a>
+      <a href="privacy.html">Privacy</a>
+    </div>
+    <p class="legal">MIT © 2026 Hanif Mianjee. Unofficial — not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  document.body.classList.remove('no-js');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // reveal on scroll
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    reveals.forEach(function(el){ io.observe(el); });
+  } else { reveals.forEach(function(el){ el.classList.add('in'); }); }
+
+  // interactive demo
+  var demo = document.getElementById('demo');
+  var tog = document.getElementById('tog'), sbi = document.getElementById('sbi');
+  var sbn = document.getElementById('sbn'), who = document.getElementById('who'), live = document.getElementById('live');
+  var lblA = document.getElementById('lbl-a'), lblB = document.getElementById('lbl-b');
+  var ACCTS = {
+    a: { name: 'Personal', who: 'alex@personal.dev · Pro', icon: '#i-user' },
+    b: { name: 'Work', who: 'alex@acme.dev · Team', icon: '#i-brief' }
+  };
+  var busy = false, auto = null, touched = false;
+  function setAcct(k, animate){
+    var a = ACCTS[k];
+    demo.setAttribute('data-acct', k);
+    tog.setAttribute('aria-checked', k === 'b' ? 'true' : 'false');
+    lblA.className = 'lbl' + (k === 'a' ? ' on-a' : '');
+    lblB.className = 'lbl' + (k === 'b' ? ' on-b' : '');
+    sbn.textContent = a.name; who.textContent = a.who;
+    sbi.querySelector('.ai use').setAttribute('href', a.icon);
+    live.textContent = 'Demo window now uses the ' + a.name + ' account. The session list is unchanged.';
+    if (animate) {
+      demo.classList.add('pulse');
+      setTimeout(function(){ demo.classList.remove('pulse'); }, 1600);
+    }
+  }
+  function flip(){
+    if (busy) return;
+    var next = demo.getAttribute('data-acct') === 'a' ? 'b' : 'a';
+    if (reduce) { setAcct(next, false); return; }
+    busy = true; demo.classList.add('busy');
+    tog.setAttribute('aria-checked', next === 'b' ? 'true' : 'false');
+    demo.setAttribute('data-acct', next); // move the knob right away
+    setTimeout(function(){ demo.classList.remove('busy'); setAcct(next, true); busy = false; }, 750);
+  }
+  function userFlip(){ touched = true; if (auto) { clearInterval(auto); auto = null; } flip(); }
+  tog.addEventListener('click', userFlip);
+  sbi.addEventListener('click', userFlip);
+  if (!reduce && 'IntersectionObserver' in window) {
+    var dio = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (touched) return;
+        if (e.isIntersecting && !auto) auto = setInterval(flip, 4200);
+        else if (!e.isIntersecting && auto) { clearInterval(auto); auto = null; }
+      });
+    }, { threshold: 0.4 });
+    dio.observe(demo);
+  }
+
+  // lightbox
+  var lb = document.getElementById('lb'), lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap');
+  var canDialog = lb && typeof lb.showModal === 'function';
+  document.querySelectorAll('.gal button[data-full]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var src = b.getAttribute('data-full'), img = b.querySelector('img');
+      if (!canDialog) { window.open(src, '_blank', 'noopener'); return; }
+      lbImg.src = src; lbImg.alt = img ? img.alt : '';
+      var cap = b.parentNode.querySelector('figcaption');
+      lbCap.textContent = cap ? cap.textContent : '';
+      lb.showModal();
+    });
+  });
+  if (canDialog) {
+    document.getElementById('lb-x').addEventListener('click', function(){ lb.close(); });
+    lb.addEventListener('click', function(e){ if (e.target === lb) lb.close(); });
+  }
+})();
+</script>
+</body>
+</html>

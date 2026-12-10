@@ -6,6 +6,7 @@ import { SwitchboardState } from './state';
 import { runDoctor } from './ui/doctor';
 import { StatusBar } from './ui/statusBar';
 import { ProfilesTree } from './ui/treeView';
+import { WelcomePage } from './ui/welcome';
 
 export function activate(ctx: vscode.ExtensionContext): void {
   // 1. FIRST, synchronously, before Claude Code starts in this window: pick and apply the account.
@@ -33,6 +34,21 @@ export function activate(ctx: vscode.ExtensionContext): void {
   ctx.subscriptions.push(state.onDidChange(render));
 
   registerCommands(ctx, state, out);
+
+  // Welcome page on first install, "what's new" after a minor/major update.
+  const welcome = new WelcomePage(ctx, state);
+  ctx.subscriptions.push(
+    welcome,
+    vscode.commands.registerCommand('claudeSwitchboard.showWelcome', () => welcome.show({ kind: 'welcome' })),
+    vscode.commands.registerCommand('claudeSwitchboard.showWhatsNew', () => welcome.show({ kind: 'update' })),
+  );
+  setTimeout(() => {
+    try {
+      welcome.showOnStartup();
+    } catch (e) {
+      out.appendLine(`Could not show the welcome page: ${e}`);
+    }
+  }, 1500);
 
   // Keep every window in sync: registry edits from other windows, and sign-ins finishing.
   const watch = (base: string, glob: string) => {

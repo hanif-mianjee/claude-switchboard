@@ -1,102 +1,93 @@
-# Claude Switchboard
+<p align="center">
+  <img src="docs/img/icon-256.png" width="112" alt="Claude Switchboard logo">
+</p>
 
-Use several Claude Code accounts in VS Code **at the same time**: one account per window, all sharing one conversation history. It changes nothing in Claude Code's own setup.
+<h1 align="center">Claude Switchboard</h1>
 
-- **One account per window.** Work in one window, Personal in another, both chatting at once.
-- **No lost conversations.** Every account reads and writes the same `~/.claude/projects`, so any chat can be resumed from any account.
-- **Hands off Claude.** It never edits `claudeCode.*` settings, `~/.claude/settings.json`, `~/.claude.json` or your existing login.
-- **Clean uninstall.** Uninstalling removes the extra accounts and their logins and leaves `~/.claude` exactly as it was.
-- **Small and auditable.** About 1,000 lines of TypeScript, no runtime dependencies, no network access, no telemetry, and it never reads a token.
+<p align="center"><b>Every window, its own Claude.</b><br>
+Run several Claude Code accounts in VS Code at the same time: one account per window, one shared conversation history.</p>
 
-## Using it
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=hanifmianjee.claude-switchboard">VS Code Marketplace</a> ·
+  <a href="https://open-vsx.org/extension/hanifmianjee/claude-switchboard">Open VSX</a> ·
+  <a href="https://hanif-mianjee.github.io/claude-switchboard/">Website</a> ·
+  <a href="docs/USER_GUIDE.md">User guide</a>
+</p>
 
-| Where | What |
+![Two VS Code windows using two Claude accounts at the same time](docs/img/screenshot-1-two-windows.png)
+
+- **One account per window.** Work in one window and Personal in another, both chatting at once. No more signing out and back in.
+- **No lost conversations.** Every account reads and writes the same history, so any chat can be resumed from any account.
+- **Hands off Claude.** It never edits Claude Code's settings and never reads a token. Uninstalling leaves your machine exactly as it was.
+
+Free and open source (MIT). No network access, no telemetry, no runtime dependencies, about 2,000 lines you can read. Works in VS Code, Cursor, VSCodium and Windsurf.
+
+> **Unofficial.** Not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic.
+
+## Quick start
+
+1. Install from the Marketplace or Open VSX, or run `code --install-extension claude-switchboard-0.2.0.vsix` with a file from [Releases](https://github.com/hanif-mianjee/claude-switchboard/releases).
+2. A welcome page opens. Click **Add account…** and pick a name, colour and icon.
+3. Choose **Use it in this window and sign in**. Claude Code shows its own sign-in screen.
+4. Open another window on your other account with **Open in New Window as…**. Both run side by side.
+
+Your existing setup appears as **Default**. It is never changed.
+
+## Everything at your fingertips
+
+| | |
 | --- | --- |
-| **Status bar** (bottom left) | `👤 Work`, tinted in the account's colour. Hover for the email, organisation and plan; click to switch. |
-| **Activity bar → Claude Switchboard** | All accounts, with the one this window uses marked ✓. Inline buttons: *Use in This Window* and *Open in New Window as…*. Right-click for more. |
-| **Command palette** | `Claude Switchboard: Switch Account…` (also `Cmd/Ctrl+Alt+Shift+C`), `Add Account…`, `Open in New Window as…`, `Always Use for a Folder…`, `Run Doctor`, and more. |
+| ![Status bar with account tooltip](docs/img/screenshot-2-status-bar.png) | **Status bar:** the window's account, in its colour. Hover for email, organisation and plan; click to switch. If the account isn't signed in yet, it's highlighted and a click starts sign-in. |
+| ![Accounts sidebar](docs/img/screenshot-3-sidebar.png) | **Accounts sidebar:** every account, who it's signed in as, and which one this window uses. Folder rules appear under their account. Click an account to edit it. |
+| ![Account switcher](docs/img/screenshot-4-switcher.png) | **Switcher:** `⌘⌥⇧C` / `Ctrl+Alt+Shift+C` from anywhere. |
+| ![Edit Account](docs/img/screenshot-5-edit-account.png) | **Edit Account:** name, colour, icon, sign-in, new-window default, folder rules and delete, all in one place. |
 
-### Add a second account
+**Also included:**
 
-1. Run **Claude Switchboard: Add Account…** (or click **＋** in the sidebar), then give it a name and a colour.
-2. Choose **Use it in this window and sign in**. Claude Code restarts in this window and shows its usual sign-in screen. Sign in with the other account.
-3. You're done. Your original account is listed as **Default**, which is your normal `~/.claude`.
-
-### Run two accounts side by side
-
-Use **Open in New Window as…** on any account and pick a folder or an empty window. Each window keeps its account until you change it, including after a restart.
-
-### Make folders pick their account automatically
-
-Use **Always Use for a Folder…**. For example, `~/code/client-x` → *Client X*. Every window opened inside that folder starts on that account. A choice you make in a window always wins.
-
-### Use the CLI too
-
-Integrated terminals in a window use the same account as that window, so running `claude` there just works. **Copy Terminal Command** gives you a command to paste into any other terminal.
+- **Folder rules.** For example, everything under `~/code/client-x` always opens with *Client X*.
+- **A default account for new windows.**
+- **Terminals follow the window**, so `claude` in an integrated terminal uses the same account. **Copy Terminal Command** covers any other terminal.
+- **Doctor** checks links, logins and settings that could override the account, and repairs what it can.
+- **Welcome page** on install, and a **what's new** page after updates.
 
 ## How it works
 
-Claude Code reads its configuration folder from the `CLAUDE_CONFIG_DIR` environment variable. On macOS it also stores the login for each such folder in its own Keychain item (`Claude Code-credentials-<hash of the folder>`). Switchboard relies on both:
+![Shared history, separate logins](docs/img/screenshot-6-how-it-works.png)
 
-1. Every VS Code window runs its own extension host. Switchboard starts first in each window (`*` activation) and sets `CLAUDE_CONFIG_DIR` for that window only. When Claude Code starts a moment later, it inherits that value. No setting is written.
-2. Each extra account is a folder: `~/.claude-switchboard/profiles/<id>/`.
-   - **Kept per account:** the login, `.claude.json` (account identity), organisation policies, caches.
-   - **Linked to `~/.claude`, so shared by all accounts:** `projects` (conversations), `file-history`, `plans`, `todos`, `sessions`, `skills`, `agents`, `commands`, `plugins`, `hooks`, `output-styles`, `settings.json`, `CLAUDE.md`, `keybindings.json`, `history.jsonl`, and a few small runtime folders.
-   - **Copied once when the account is created:** your MCP servers, trusted folders and onboarding state. This copy uses an allowlist; identity, IDs and caches are never copied.
-3. Switching a window saves the choice in VS Code's per-window storage, not in `.vscode/`, and then restarts the window's extensions. Open editors stay put, and Claude Code resumes an interrupted step.
+1. Claude Code reads its configuration folder from `CLAUDE_CONFIG_DIR`. Each VS Code window runs its own extension host, so Switchboard sets that variable **for that window only**, before Claude Code starts. No setting is written.
+2. Claude Code itself keeps a **separate login for each folder**: on macOS, a Keychain item named after the folder. Switchboard never touches credentials.
+3. Each extra account's folder (`~/.claude-switchboard/profiles/<id>`) **links** conversations, settings, `CLAUDE.md`, skills, agents, commands and plugins back to `~/.claude`. Only the login and account-specific data stay separate.
 
-**Default** is your untouched `~/.claude` with `CLAUDE_CONFIG_DIR` unset. It can't be deleted.
+Switching a window restarts its extensions for about a second. Open editors stay, and Claude Code offers to continue an interrupted reply. Details: [How it works](docs/HOW_IT_WORKS.md).
 
-### Doctor
+## Built to be trusted
 
-**Run Doctor** checks the following and offers one-click repairs:
-
-- Each account's shared links are intact. If Claude Code ever replaces a linked file with its own copy, Doctor asks whether to share it again or keep it separate. Nothing is overwritten: differing copies are kept as `<name>.rescued-<account>`.
-- Nothing overrides Switchboard:
-  - `CLAUDE_CONFIG_DIR` in `claudeCode.environmentVariables`
-  - `CLAUDE_CONFIG_DIR` in the `env` section of `~/.claude/settings.json`
-  - a `claudeProcessWrapper`
-
-- Each account has a login (it checks that the Keychain item exists; it never reads the secret).
-- No leftover folders remain.
-
-Doctor also runs silently a few seconds after startup and only speaks up when something needs fixing.
-
-## Uninstalling
-
-Uninstall from the Extensions view. When VS Code finishes the uninstall, it runs `out/src/uninstall.js`, which:
-
-1. Moves any conversation data that somehow ended up inside an account folder into `~/.claude`, without overwriting anything.
-2. Deletes each extra account's Keychain login (macOS). On Linux and Windows the login is a file inside the account folder.
-3. Deletes `~/.claude-switchboard`. Links are removed without following them, so their targets in `~/.claude` are never touched.
-4. Removes the empty shared folders it created in `~/.claude`, and only if they are still empty.
-
-VS Code itself removes the extension's window storage and terminal variable. You can do the same clean-up yourself at any time with **Remove All Switchboard Data…**.
-
-## Compared with other account switchers
-
-| Known problem elsewhere | Switchboard |
+| Known problem with account switchers | Claude Switchboard |
 | --- | --- |
-| Swapping credential files doesn't switch the macOS Keychain login | Never swaps anything; Claude Code keeps a separate Keychain login for each folder by design |
-| Each account sees only its own chat history | `projects` is shared by every account |
-| Leaves `claudeCode.claudeProcessWrapper` behind and breaks Claude after uninstall | Never writes any Claude setting |
-| Shell injection through a workspace-settable path | No shell commands with user input; every setting is application-scoped; profile IDs are `[a-z0-9-]` |
-| Repoints `~/.claude` globally and edits `.zshrc` | Doesn't touch `~/.claude` itself or your shell files |
+| Swapping credential files doesn't switch the macOS Keychain login | Never swaps anything; Claude Code keeps one login per folder by design |
+| Each account sees only its own chat history | Conversations are shared by every account |
+| Leaves Claude settings behind and breaks Claude after uninstall | Never writes any Claude setting |
+| Shell commands built from settings a workspace can change | No shell; every setting is application-scoped |
+| Repoints `~/.claude` globally or edits your shell profile | Doesn't touch `~/.claude` itself or your shell files |
 | One account for all windows | One account per window |
 
-## Building from source
+**Uninstalling** removes the extra accounts' folders and logins. It first rescues any conversations into `~/.claude`, never following links, and removes only the empty folders it created. Your default account and every conversation stay. See [SECURITY.md](SECURITY.md).
 
-```sh
-npm install
-npm test            # compiles, then runs 20 unit tests against a scratch home folder
-npm run package     # creates claude-switchboard-<version>.vsix
-code --install-extension claude-switchboard-0.1.0.vsix
-```
+## Documentation
 
-Press F5 in this repo to try it in an Extension Development Host. See [SECURITY.md](SECURITY.md) for the threat model and [docs/](docs/) for the user guide, design and troubleshooting.
+- [User guide](docs/USER_GUIDE.md): every feature, step by step
+- [How it works](docs/HOW_IT_WORKS.md): design, files and the facts it relies on
+- [Troubleshooting](docs/TROUBLESHOOTING.md): Doctor messages and common questions
+- [Development](docs/DEVELOPMENT.md): build, test, contribute
+- [Publishing](PUBLISHING.md): versioning with bump2version, and Marketplace / Open VSX / GitHub releases
+- [Changelog](CHANGELOG.md)
 
 ## Limits
 
-- Switching restarts the extensions in that window. A Claude reply that is streaming at that moment is interrupted, and Claude Code offers to continue it.
-- Remote windows (SSH, WSL, containers): Switchboard runs where Claude Code runs, so accounts live on that machine.
-- On Windows without Developer Mode, file links can fail. Folders still link (as junctions), and Doctor tells you which files aren't shared.
+- Switching restarts the extensions in that window, so a reply that is streaming at that moment is interrupted (Claude Code offers to continue it).
+- In remote windows (SSH, WSL, containers), accounts live on the remote machine, where Claude Code runs.
+- On Windows without Developer Mode, shared *files* such as `settings.json` can't be linked. Folders, including conversations, still are, and Doctor tells you which files aren't shared.
+
+## License
+
+[MIT](LICENSE) © Hanif Mianjee

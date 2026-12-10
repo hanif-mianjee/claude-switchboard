@@ -1,0 +1,12 @@
+{
+  "name": "claude-switchboard-store-assets",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Marketplace screenshots, promo tiles and icons for Claude Switchboard (SVG -> PNG via sharp).",
+  "scripts": {
+    "build": "node build-assets.js"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.0"
+  }
+}

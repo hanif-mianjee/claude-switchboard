@@ -1,23 +1,46 @@
 {
   "name": "claude-switchboard",
-  "displayName": "Claude Switchboard",
-  "description": "Use several Claude Code accounts side by side: a different account in each VS Code window, one shared conversation history, nothing of Claude's touched.",
+  "displayName": "Claude Switchboard — Multiple Claude Code Accounts",
+  "description": "Unofficial. Run several Claude Code accounts side by side: one account per VS Code window, one shared conversation history. Never touches Claude's settings or tokens; uninstall reverts everything.",
   "version": "0.2.0",
   "publisher": "hanifmianjee",
+  "author": {
+    "name": "Hanif Mianjee"
+  },
   "license": "MIT",
-  "private": true,
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#0A0E1A",
+    "theme": "dark"
+  },
+  "pricing": "Free",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hanif-mianjee/claude-switchboard.git"
+  },
+  "homepage": "https://github.com/hanif-mianjee/claude-switchboard#readme",
+  "bugs": {
+    "url": "https://github.com/hanif-mianjee/claude-switchboard/issues"
+  },
+  "qna": "https://github.com/hanif-mianjee/claude-switchboard/issues",
   "engines": {
     "vscode": "^1.90.0"
   },
   "categories": [
-    "Other"
+    "Other",
+    "AI",
+    "Chat"
   ],
   "keywords": [
     "claude",
     "claude code",
-    "account",
-    "profile",
-    "switch"
+    "anthropic",
+    "multiple accounts",
+    "account switcher",
+    "profiles",
+    "switch account",
+    "ai",
+    "multi-account"
   ],
   "extensionKind": [
     "workspace"
@@ -162,6 +185,17 @@
         "command": "claudeSwitchboard.statusBarClick",
         "title": "Status Bar Action",
         "category": "Claude Switchboard"
+      },
+      {
+        "command": "claudeSwitchboard.showWelcome",
+        "title": "Welcome & Getting Started",
+        "category": "Claude Switchboard",
+        "icon": "$(info)"
+      },
+      {
+        "command": "claudeSwitchboard.showWhatsNew",
+        "title": "What's New",
+        "category": "Claude Switchboard"
       }
     ],
     "menus": {
@@ -180,6 +214,16 @@
           "command": "claudeSwitchboard.refresh",
           "when": "view == claudeSwitchboard.profiles",
           "group": "navigation@3"
+        },
+        {
+          "command": "claudeSwitchboard.showWelcome",
+          "when": "view == claudeSwitchboard.profiles",
+          "group": "y_help@1"
+        },
+        {
+          "command": "claudeSwitchboard.showWhatsNew",
+          "when": "view == claudeSwitchboard.profiles",
+          "group": "y_help@2"
         },
         {
           "command": "claudeSwitchboard.removeAll",
@@ -332,20 +376,16 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "test": "npm run compile && node --test out/test/*.test.js",
-    "package": "vsce package --no-dependencies"
+    "package": "vsce package --no-dependencies",
+    "bump": "sh scripts/bump.sh",
+    "publish:vsce": "vsce publish --no-dependencies",
+    "publish:ovsx": "npx --yes ovsx publish claude-switchboard-$npm_package_version.vsix",
+    "assets": "cd store-assets && npm install --no-audit --no-fund && npm run build"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",
     "@types/vscode": "~1.90.0",
     "@vscode/vsce": "^3.2.0",
     "typescript": "^5.6.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/hanif-mianjee/claude-switchboard.git"
-  },
-  "homepage": "https://github.com/hanif-mianjee/claude-switchboard#readme",
-  "bugs": {
-    "url": "https://github.com/hanif-mianjee/claude-switchboard/issues"
   }
 }

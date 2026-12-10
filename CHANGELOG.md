@@ -7,6 +7,8 @@
 - **New: account icons** (Work, Home, Team, Startup, Lab, and more), shown in the status bar, sidebar, switcher and terminal tabs.
 - **New:** Sign In… command, and a sign-in button on sidebar rows that need it.
 - The add-account wizard now asks for an icon.
+- **New:** a welcome page on first install and a *what's new* page after minor/major updates (Welcome & Getting Started and What's New commands).
+- Versioning with bump2version (`npm run bump -- patch|minor|major`), plus a publishing guide, marketing site and store images.
 - The "Claude Code started before Switchboard" warning only appears when it matters (non-default accounts).
 - Docs: user guide, how it works, troubleshooting and development guides in `docs/`.
 
