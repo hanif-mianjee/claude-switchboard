@@ -276,13 +276,14 @@ All screenshots use made-up data (`alex@personal.dev`, `alex@acme.dev`, "Acme").
 
 ## Release notes
 
-### 0.3.0
+### 0.3.1 (first public 0.3 release; 0.3.0 was never published)
 
 ```text
-• New: Accounts sidebar with a card per account — icon, email, organisation and plan, folder rules, quick buttons; right-click for every action
-• New: make any account the default for new windows (☆ on its card)
 • New: short email next to the account name in the status bar (setting: short / full / hidden)
-• More sidebar actions; the old one-line list remains as "Compact List"
+• New: make any account the default for new windows (☆ on its row, or right-click)
+• New: Git-style marks in the sidebar (✓ this window, ★ default for new windows, ! needs sign-in), plus an activity-bar count of accounts waiting for a sign-in
+• Sidebar: a flat list with this window's account first; hover for Use here, Open in new window, ☆ Default and Edit
+• More sidebar actions: hover buttons, a full right-click menu, more in the view's ⋯ menu
 ```
 
 ### 0.2.0

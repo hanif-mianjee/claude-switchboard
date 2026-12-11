@@ -176,6 +176,12 @@ function vscodeWindow(x, y, w, h, o = {}) {
   ['files', 'search', 'git', 'ext'].forEach((n, i) => { s += glyph(n, x + AB / 2, top + 26 + i * 44, 20, C.faint); });
   const sbActive = !!sidebar;
   s += glyph('toggle', x + AB / 2, top + 26 + 4 * 44, 22, sbActive ? C.amber : C.sub);
+  // activity-bar count: accounts that still need a sign-in (matches attentionBadge())
+  if (sbActive) {
+    const bx = x + AB / 2 + 10, by = top + 26 + 4 * 44 + 9;
+    s += `<circle cx="${bx}" cy="${by}" r="8" fill="#2F6FDB"/>`;
+    s += T(bx, by + 4, '1', { size: 11, weight: 700, fill: '#FFFFFF', anchor: 'middle' });
+  }
   if (sbActive) s += `<rect x="${x}" y="${top + 26 + 4 * 44 - 16}" width="2.5" height="32" fill="${C.amber}"/>`;
   // sidebar
   let cx = x + AB;
@@ -339,10 +345,7 @@ function star(cx, cy, r, fill, stroke) {
   }
   return `<polygon points="${pts.join(' ')}" fill="${fill || 'none'}" stroke="${stroke || fill}" stroke-width="1.6" stroke-linejoin="round"/>`;
 }
-function dots(cx, cy, fill) {
-  return [-6, 0, 6].map((d) => `<circle cx="${cx + d}" cy="${cy}" r="1.8" fill="${fill}"/>`).join('');
-}
-// The Accounts sidebar as cards (matches src/ui/accountsView.ts).
+// The Accounts sidebar (matches src/ui/treeView.ts): flat rows, this window's account first.
 function accountsSidebar(x, y, w, h) {
   let s = T(x + 18, y + 26, 'CLAUDE SWITCHBOARD', { size: 12, weight: 700, fill: C.sub, ls: 0.8 });
   s += `<rect x="${x}" y="${y + 40}" width="${w}" height="30" fill="${C.card}"/>`;
@@ -350,64 +353,31 @@ function accountsSidebar(x, y, w, h) {
   s += T(x + 30, y + 61, 'ACCOUNTS', { size: 12.5, weight: 700, fill: C.ink, ls: 0.6 });
   s += T(x + 116, y + 61, 'Work', { size: 12.5, fill: C.faint });
   [['plus', 0], ['pulse', 1], ['swap', 2]].forEach(([g, i]) => { s += glyph(g, x + w - 22 - i * 26, y + 55, 15, C.sub); });
-
-  const cx = x + 14, cw = w - 28;
-  const cards = [
-    { a: A.personal, lines: [A.personal.email, A.personal.plan], btn: 'Use here' },
-    { a: A.work, lines: [A.work.email, 'Acme · Team'], active: true, star: true, rule: RULE_FOLDER },
-    { a: A.client, warn: true, btn: 'Sign in' },
-  ];
-  let cy = y + 84;
-  cards.forEach((c) => {
-    const ch = (c.lines ? 114 : 96) + (c.star ? 30 : 0) + (c.rule ? 26 : 0);
-    s += `<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="10" fill="${C.card}" stroke="${c.active ? c.a.color : C.line2}" stroke-opacity="${c.active ? 0.8 : 1}"/>`;
-    if (c.active) s += `<rect x="${cx}" y="${cy + 6}" width="3" height="${ch - 12}" rx="1.5" fill="${c.a.color}"/>`;
-    // avatar
-    s += `<rect x="${cx + 12}" y="${cy + 12}" width="34" height="34" rx="9" fill="${c.a.color}" fill-opacity="0.16" stroke="${c.a.color}" stroke-opacity="0.4"/>`;
-    s += glyph(c.a.icon, cx + 29, cy + 29, 18, c.a.color, 1.9);
-    s += T(cx + 58, cy + 27, c.a.name, { size: 16, weight: 700, fill: C.ink });
-    s += c.star ? star(cx + cw - 22, cy + 22, 8, C.amber) : star(cx + cw - 22, cy + 22, 8, 'none', C.faint);
-    let ly = cy + 46;
-    if (c.warn) {
-      s += T(cx + 58, ly, '⚠ Not signed in yet', { size: 13.5, fill: C.amber });
-      ly += 4;
-    } else {
-      s += T(cx + 58, ly, c.lines[0], { size: 13.5, fill: C.ink });
-      s += T(cx + 58, ly + 18, c.lines[1], { size: 12.5, fill: C.sub });
-      ly += 22;
+  const RH = 36;
+  let ry = y + 80;
+  const row = (a, desc, o = {}) => {
+    if (o.hover) s += `<rect x="${x}" y="${ry}" width="${w}" height="${RH}" fill="${C.line}" fill-opacity="0.55"/>`;
+    s += glyph(a.icon, x + 28, ry + RH / 2, 18, a.color, 1.9);
+    const nameFill = o.warn ? C.amber : o.here ? a.color : C.ink;
+    s += T(x + 48, ry + RH / 2 + 6, a.name, { size: 16.5, weight: 600, fill: nameFill });
+    const dx = x + 48 + tw(a.name, 16.5) + 16;
+    s += T(dx, ry + RH / 2 + 5.5, desc, { size: 13.5, fill: o.warn ? C.amber : C.sub });
+    if (o.badge && !o.hover) s += T(x + w - 18, ry + RH / 2 + 5.5, o.badge, { size: 14, weight: 700, fill: o.warn ? C.amber : o.here ? a.color : C.sub, anchor: 'end' });
+    if (o.hover) {
+      // hover buttons: use here · new window · make default · edit
+      [['edit', 0], ['star', 1], ['window', 2], ['swap', 3]].forEach(([g, k]) => {
+        const bx = x + w - 22 - k * 28;
+        if (g === 'star') s += star(bx, ry + RH / 2, 7, 'none', C.ink);
+        else s += glyph(g, bx, ry + RH / 2, 15, C.ink);
+      });
     }
-    if (c.star) {
-      const bw = 176;
-      s += `<rect x="${cx + 58}" y="${ly + 10}" width="${bw}" height="22" rx="11" fill="none" stroke="${C.amber}" stroke-opacity="0.5"/>`;
-      s += star(cx + 72, ly + 21, 5, C.amber);
-      s += T(cx + 82, ly + 25.5, 'default for new windows', { size: 12, fill: C.amber });
-      ly += 30;
-    }
-    if (c.rule) {
-      s += glyph('folder', cx + 66, ly + 14, 13, C.sub);
-      s += T(cx + 78, ly + 18.5, c.rule, { size: 12.5, fill: C.sub, mono: true });
-      s += glyph('close', cx + cw - 22, ly + 14, 12, C.faint);
-      ly += 26;
-    }
-    // footer
-    const fy = cy + ch - 22;
-    if (c.btn) {
-      const bw = tw(c.btn, 13.5) + 38;
-      s += `<rect x="${cx + 12}" y="${fy - 13}" width="${bw}" height="26" rx="5" fill="${c.warn ? C.amber : '#2F6FDB'}"/>`;
-      s += glyph(c.warn ? 'signin' : 'swap', cx + 26, fy, 13, c.warn ? C.onAmber || '#1A1203' : '#FFFFFF');
-      s += T(cx + 38, fy + 5, c.btn, { size: 13.5, weight: 600, fill: c.warn ? '#1A1203' : '#FFFFFF' });
-    } else {
-      s += glyph('check', cx + 22, fy, 14, c.a.color, 2.2);
-      s += T(cx + 34, fy + 5, 'In use here', { size: 13.5, fill: c.a.color });
-    }
-    s += glyph('window', cx + cw - 78, fy, 14, C.sub);
-    s += glyph('edit', cx + cw - 52, fy, 14, C.sub);
-    s += dots(cx + cw - 24, fy, C.sub);
-    cy += ch + 12;
-  });
-  s += `<rect x="${cx}" y="${cy}" width="${cw}" height="40" rx="8" fill="none" stroke="${C.line2}" stroke-dasharray="5 4"/>`;
-  s += glyph('plus', cx + cw / 2 - 52, cy + 20, 15, C.teal);
-  s += T(cx + cw / 2 - 38, cy + 25, 'Add account', { size: 15, fill: C.teal });
+    ry += RH;
+  };
+  row(A.work, 'alex@acme', { here: true, badge: '✓★' });
+  row(A.personal, 'alex@personal', { hover: true });
+  row(A.client, 'not signed in', { warn: true, badge: '!' });
+  s += glyph('plus', x + 28, ry + RH / 2, 16, C.teal);
+  s += T(x + 48, ry + RH / 2 + 6, 'Add account…', { size: 15.5, fill: C.teal });
   return s;
 }
 function ss3() {
@@ -416,10 +386,10 @@ function ss3() {
   s += brandTag(60, 64);
   s += headline(60, 150, 'All your accounts,', 'one sidebar.', { size: 44 });
   const bullets = [
-    'Roomy cards: icon, email, organisation and plan',
-    'Star an account: default for new windows',
-    'Folder rules: ~/code/acme/api always opens as Work',
-    'Right-click a card for every action',
+    'Icon, colour and short email for every account',
+    'This window’s account always on top',
+    '✓ this window · ★ new-window default · ! sign in',
+    'Hover for use here · new window · default · edit',
   ];
   bullets.forEach((b, i) => { const y = 286 + i * 46; s += glyph('check', 76, y - 7, 22, C.teal, 2.4); s += T(102, y, b, { size: 19, fill: C.sub }); });
   const win = vscodeWindow(560, 110, 680, 620, {

@@ -5,8 +5,7 @@ import { syncAllLinks } from './core/profiles';
 import { SwitchboardState } from './state';
 import { runDoctor } from './ui/doctor';
 import { StatusBar } from './ui/statusBar';
-import { ACCOUNTS_VIEW_ID, AccountsView } from './ui/accountsView';
-import { ProfilesTree } from './ui/treeView';
+import { AccountDecorations, attentionBadge, ProfilesTree, viewMessage } from './ui/treeView';
 import { WelcomePage } from './ui/welcome';
 
 export function activate(ctx: vscode.ExtensionContext): void {
@@ -24,13 +23,16 @@ export function activate(ctx: vscode.ExtensionContext): void {
   const status = new StatusBar(state);
   const tree = new ProfilesTree(state);
   const view = vscode.window.createTreeView('claudeSwitchboard.profiles', { treeDataProvider: tree, showCollapseAll: false });
-  const cards = new AccountsView(ctx, state);
-  ctx.subscriptions.push(state, out, status, view, cards, vscode.window.registerWebviewViewProvider(ACCOUNTS_VIEW_ID, cards));
+  const decorations = new AccountDecorations(state);
+  ctx.subscriptions.push(state, out, status, view, vscode.window.registerFileDecorationProvider(decorations));
 
   const render = () => {
     status.render();
     tree.refresh();
+    decorations.refresh();
     view.description = state.active?.name ?? 'external';
+    view.badge = attentionBadge(state);
+    view.message = viewMessage(state);
   };
   render();
   ctx.subscriptions.push(state.onDidChange(render));

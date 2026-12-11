@@ -40,8 +40,7 @@ These are stated in README, SECURITY.md, the website, the welcome page and the s
 | `src/extension.ts` | Activation order: resolve + apply the env **synchronously first**, then UI, watchers, welcome, background Doctor |
 | `src/state.ts` | Per-window resolution/apply, profile view model, `claudeStartedFirst` |
 | `src/commands.ts` | All commands: switcher, `statusBarClick` (sign-in when not signed in), sign-in flow, Edit hub, add/delete, folder rules |
-| `src/ui/accountsView.ts` | **Accounts** sidebar (webview view, the main view): cards, buttons, `data-vscode-context` right-click menus (`webview/context` in package.json) |
-| `src/ui/statusBar.ts`, `treeView.ts`, `doctor.ts`, `welcome.ts` | UI. `treeView.ts` is the hidden-by-default **Compact List**; `welcome.ts` is the install welcome and update "what's new" webview |
+| `src/ui/statusBar.ts`, `treeView.ts`, `doctor.ts`, `welcome.ts` | UI. `treeView.ts` is the **Accounts** sidebar (native tree, flat: this window's account first, other accounts, Add. No expandable rows and no divider rows (owner rejected both); never a webview, it must not scroll sideways); `welcome.ts` is the install welcome and update "what's new" webview |
 | `src/whatsNew.ts` | `WHATS_NEW` keyed `major.minor`; **add an entry for every minor/major** (a test enforces it) |
 | `src/core/*` | **No `vscode` imports** (used by the uninstall hook and tests): paths, registry, linker, seed, resolver, handoff, keychain, identity, cli, profiles (create/delete/revert) |
 | `src/uninstall.ts` | `vscode:uninstall` entry |
@@ -81,7 +80,7 @@ npm run bump -- minor       # version everywhere + lockfile + commit + tag (need
 
 ## Gotchas
 
-- Webviews use VS Code's Codicons font, copied from the `@vscode/codicons` devDependency into `media/codicons/` (git-ignored) by `npm run compile`. That is an asset, not a runtime dependency. Keep its CC BY 4.0 attribution in the README.
+- The owner tried a card-style webview sidebar in 0.3.0 and rejected it (too wide, horizontal scroll, too much). Keep the sidebar a native tree: "creative but not complicated". It uses native extras only: `FileDecorationProvider` on `claude-switchboard:` URIs for the ✓/★/! row badges and name colour, `view.badge` for the sign-in count, and `view.message` for one hint line.
 - Status bar email: `claudeSwitchboard.statusBar.email` = `short` (default, `shortEmail()` in `core/identity.ts`), `full` or `hidden`.
 - `.vscodeignore` is an allowlist (`**` then `!out/src/**`, `!media/**`, …). New runtime folders must be added there.
 - Compiled output is `out/src/...` and `out/test/...`, because `rootDir` is `.`.

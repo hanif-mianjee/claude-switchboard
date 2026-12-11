@@ -68,18 +68,10 @@
     "views": {
       "claudeSwitchboard": [
         {
-          "type": "webview",
-          "id": "claudeSwitchboard.accounts",
+          "id": "claudeSwitchboard.profiles",
           "name": "Accounts",
           "icon": "resources/switchboard.svg",
           "contextualTitle": "Claude Switchboard"
-        },
-        {
-          "id": "claudeSwitchboard.profiles",
-          "name": "Compact List",
-          "icon": "resources/switchboard.svg",
-          "contextualTitle": "Claude Switchboard",
-          "visibility": "hidden"
         }
       ]
     },
@@ -223,61 +215,6 @@
       "view/title": [
         {
           "command": "claudeSwitchboard.add",
-          "when": "view == claudeSwitchboard.accounts",
-          "group": "navigation@1"
-        },
-        {
-          "command": "claudeSwitchboard.switch",
-          "when": "view == claudeSwitchboard.accounts",
-          "group": "navigation@2"
-        },
-        {
-          "command": "claudeSwitchboard.doctor",
-          "when": "view == claudeSwitchboard.accounts",
-          "group": "navigation@3"
-        },
-        {
-          "command": "claudeSwitchboard.refresh",
-          "when": "view == claudeSwitchboard.accounts",
-          "group": "navigation@4"
-        },
-        {
-          "command": "claudeSwitchboard.addFolderRule",
-          "when": "view == claudeSwitchboard.accounts",
-          "group": "1_accounts@1"
-        },
-        {
-          "command": "claudeSwitchboard.setNewWindowDefault",
-          "when": "view == claudeSwitchboard.accounts",
-          "group": "1_accounts@2"
-        },
-        {
-          "command": "claudeSwitchboard.openFolderAs",
-          "when": "view == claudeSwitchboard.accounts",
-          "group": "1_accounts@3"
-        },
-        {
-          "command": "claudeSwitchboard.showWelcome",
-          "when": "view == claudeSwitchboard.accounts",
-          "group": "2_help@1"
-        },
-        {
-          "command": "claudeSwitchboard.showWhatsNew",
-          "when": "view == claudeSwitchboard.accounts",
-          "group": "2_help@2"
-        },
-        {
-          "command": "claudeSwitchboard.openSettings",
-          "when": "view == claudeSwitchboard.accounts",
-          "group": "2_help@3"
-        },
-        {
-          "command": "claudeSwitchboard.removeAll",
-          "when": "view == claudeSwitchboard.accounts",
-          "group": "9_danger@1"
-        },
-        {
-          "command": "claudeSwitchboard.add",
           "when": "view == claudeSwitchboard.profiles",
           "group": "navigation@1"
         },
@@ -340,7 +277,7 @@
         },
         {
           "command": "claudeSwitchboard.useProfile",
-          "when": "view == claudeSwitchboard.profiles && viewItem =~ /:inactive$/",
+          "when": "view == claudeSwitchboard.profiles && viewItem =~ /:inactive:/",
           "group": "inline@1"
         },
         {
@@ -349,18 +286,18 @@
           "group": "inline@2"
         },
         {
-          "command": "claudeSwitchboard.edit",
-          "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
+          "command": "claudeSwitchboard.setNewWindowDefault",
+          "when": "view == claudeSwitchboard.profiles && viewItem =~ /:nostar$/",
           "group": "inline@3"
         },
         {
-          "command": "claudeSwitchboard.removeFolderRule",
-          "when": "view == claudeSwitchboard.profiles && viewItem == rule",
-          "group": "inline"
+          "command": "claudeSwitchboard.edit",
+          "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
+          "group": "inline@4"
         },
         {
           "command": "claudeSwitchboard.useProfile",
-          "when": "view == claudeSwitchboard.profiles && viewItem =~ /:inactive$/",
+          "when": "view == claudeSwitchboard.profiles && viewItem =~ /:inactive:/",
           "group": "1_use@1"
         },
         {
@@ -374,47 +311,52 @@
           "group": "1_use@3"
         },
         {
-          "command": "claudeSwitchboard.edit",
+          "command": "claudeSwitchboard.setNewWindowDefault",
           "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
-          "group": "2_edit@1"
-        },
-        {
-          "command": "claudeSwitchboard.rename",
-          "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
-          "group": "2_edit@2"
-        },
-        {
-          "command": "claudeSwitchboard.setColor",
-          "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
-          "group": "2_edit@3"
-        },
-        {
-          "command": "claudeSwitchboard.setIcon",
-          "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
-          "group": "2_edit@4"
+          "group": "2_default@1"
         },
         {
           "command": "claudeSwitchboard.addFolderRule",
           "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
-          "group": "3_rules@1"
+          "group": "2_default@2"
         },
         {
-          "command": "claudeSwitchboard.setNewWindowDefault",
+          "command": "claudeSwitchboard.removeFolderRule",
           "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
-          "group": "3_rules@2"
+          "group": "2_default@3"
         },
         {
-          "command": "claudeSwitchboard.copyCliCommand",
+          "command": "claudeSwitchboard.edit",
+          "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
+          "group": "3_edit@1"
+        },
+        {
+          "command": "claudeSwitchboard.rename",
+          "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
+          "group": "3_edit@2"
+        },
+        {
+          "command": "claudeSwitchboard.setColor",
+          "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
+          "group": "3_edit@3"
+        },
+        {
+          "command": "claudeSwitchboard.setIcon",
+          "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
+          "group": "3_edit@4"
+        },
+        {
+          "command": "claudeSwitchboard.signIn",
           "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
           "group": "4_tools@1"
         },
         {
-          "command": "claudeSwitchboard.reveal",
+          "command": "claudeSwitchboard.copyCliCommand",
           "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
           "group": "4_tools@2"
         },
         {
-          "command": "claudeSwitchboard.signIn",
+          "command": "claudeSwitchboard.reveal",
           "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:/",
           "group": "4_tools@3"
         },
@@ -422,11 +364,6 @@
           "command": "claudeSwitchboard.delete",
           "when": "view == claudeSwitchboard.profiles && viewItem =~ /^profile:custom:/",
           "group": "9_danger@1"
-        },
-        {
-          "command": "claudeSwitchboard.removeFolderRule",
-          "when": "view == claudeSwitchboard.profiles && viewItem == rule",
-          "group": "1_rule"
         }
       ],
       "commandPalette": [
@@ -437,73 +374,6 @@
         {
           "command": "claudeSwitchboard.statusBarClick",
           "when": "false"
-        }
-      ],
-      "webview/context": [
-        {
-          "command": "claudeSwitchboard.useProfile",
-          "when": "webviewId == 'claudeSwitchboard.accounts' && webviewSection == 'account' && !accountActive",
-          "group": "1_use@1"
-        },
-        {
-          "command": "claudeSwitchboard.openFolderAs",
-          "when": "webviewId == 'claudeSwitchboard.accounts' && webviewSection == 'account'",
-          "group": "1_use@2"
-        },
-        {
-          "command": "claudeSwitchboard.signInHere",
-          "when": "webviewId == 'claudeSwitchboard.accounts' && webviewSection == 'account'",
-          "group": "1_use@3"
-        },
-        {
-          "command": "claudeSwitchboard.setNewWindowDefault",
-          "when": "webviewId == 'claudeSwitchboard.accounts' && webviewSection == 'account'",
-          "group": "2_default@1"
-        },
-        {
-          "command": "claudeSwitchboard.addFolderRule",
-          "when": "webviewId == 'claudeSwitchboard.accounts' && webviewSection == 'account'",
-          "group": "2_default@2"
-        },
-        {
-          "command": "claudeSwitchboard.edit",
-          "when": "webviewId == 'claudeSwitchboard.accounts' && webviewSection == 'account'",
-          "group": "3_edit@1"
-        },
-        {
-          "command": "claudeSwitchboard.rename",
-          "when": "webviewId == 'claudeSwitchboard.accounts' && webviewSection == 'account'",
-          "group": "3_edit@2"
-        },
-        {
-          "command": "claudeSwitchboard.setColor",
-          "when": "webviewId == 'claudeSwitchboard.accounts' && webviewSection == 'account'",
-          "group": "3_edit@3"
-        },
-        {
-          "command": "claudeSwitchboard.setIcon",
-          "when": "webviewId == 'claudeSwitchboard.accounts' && webviewSection == 'account'",
-          "group": "3_edit@4"
-        },
-        {
-          "command": "claudeSwitchboard.signIn",
-          "when": "webviewId == 'claudeSwitchboard.accounts' && webviewSection == 'account'",
-          "group": "4_tools@1"
-        },
-        {
-          "command": "claudeSwitchboard.copyCliCommand",
-          "when": "webviewId == 'claudeSwitchboard.accounts' && webviewSection == 'account'",
-          "group": "4_tools@2"
-        },
-        {
-          "command": "claudeSwitchboard.reveal",
-          "when": "webviewId == 'claudeSwitchboard.accounts' && webviewSection == 'account'",
-          "group": "4_tools@3"
-        },
-        {
-          "command": "claudeSwitchboard.delete",
-          "when": "webviewId == 'claudeSwitchboard.accounts' && webviewSection == 'account' && accountKind == 'custom'",
-          "group": "9_danger@1"
         }
       ]
     },
@@ -551,7 +421,7 @@
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "vscode:uninstall": "node ./out/src/uninstall.js",
-    "compile": "node scripts/copy-codicons.js && tsc -p ./",
+    "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "test": "npm run compile && node --test out/test/*.test.js",
     "package": "vsce package --no-dependencies",
@@ -563,7 +433,6 @@
   "devDependencies": {
     "@types/node": "^20.14.0",
     "@types/vscode": "~1.90.0",
-    "@vscode/codicons": "^0.0.46-24",
     "@vscode/vsce": "^3.2.0",
     "typescript": "^5.6.0"
   }

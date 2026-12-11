@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — 2026-12-11
+
+- **Sidebar is a flat native list again**, like 0.2.0. The 0.3.0 card view was too wide and could scroll sideways, so it's gone. Nothing expands: this window's account comes first, then the other accounts and **Add account**. Each row shows its icon, name and short email; hover it for full details.
+- **Git-style marks** at the end of each row: **✓** this window (name in the account's colour), **★** default for new windows, **!** not signed in (name in the warning colour). The activity-bar icon shows a count of accounts waiting for a sign-in, and a one-line hint appears above the list when this window's account needs attention.
+- Hover buttons on each account: Sign in (when needed), Use in This Window, Open in New Window, ☆ Make Default for New Windows, Edit. Clicking an account, or right-clicking it, opens every action, including removing a folder rule.
+- The Codicons font dependency is removed, since nothing needs it now.
+
 ## 0.3.0 — 2026-12-11
 
 - **New Accounts sidebar with cards.** Each account shows its icon, name, email, organisation and plan, folder rules and folder. The window's account is highlighted with **In use here**. Each card has **Use here** / **Sign in**, plus new-window, edit and ⋯ buttons; right-click a card for every action. The old one-line list is still available as **Compact List** (hidden by default).

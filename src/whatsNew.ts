@@ -5,13 +5,14 @@
  */
 export const WHATS_NEW: Record<string, { title: string; items: string[] }> = {
   '0.3': {
-    title: 'A roomier sidebar, a default account, and email in the status bar',
+    title: 'Email in the status bar, a default account, and a richer sidebar',
     items: [
-      'The Accounts sidebar is now a card per account: icon, email, organisation and plan, folder rules, and quick buttons.',
-      'Right-click any card for every action, or use its ⋯ button.',
-      'Click the ☆ on a card to make that account the default for new windows.',
       'The status bar shows a short form of the email next to the account name (setting: Status Bar: Email).',
-      'Prefer the old one-line list? Turn on Compact List from the sidebar’s ⋯ menu.',
+      'Click ☆ on an account (or right-click it) to make it the default for new windows.',
+      'The sidebar stays one small row per account, with Git-style marks: ✓ this window, ★ default for new windows, ! needs sign-in.',
+      'This window’s account is listed first. Hover a row for Use here, Open in new window, ☆ Default and Edit; click it for every action.',
+      'The activity-bar icon counts accounts waiting for a sign-in.',
+      'More actions in the sidebar: hover buttons, a full right-click menu, and more in the view’s ⋯ menu.',
     ],
   },
   '0.2': {

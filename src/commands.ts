@@ -31,12 +31,10 @@ export function registerCommands(ctx: vscode.ExtensionContext, state: Switchboar
 
   // ===== helpers =====
 
-  const fromArg = (arg: Arg | { profileId?: unknown }): Profile | undefined => {
+  const fromArg = (arg: Arg): Profile | undefined => {
     if (!arg) return undefined;
     if (typeof arg === 'string') return state.find(arg);
-    // Right-click on an account card: VS Code passes the card's data-vscode-context.
-    if ('profileId' in arg && typeof arg.profileId === 'string') return state.find(arg.profileId);
-    if ('type' in arg && (arg.type === 'profile' || arg.type === 'rule') && arg.profile) return state.find(arg.profile.id);
+    if (arg.type === 'profile') return state.find(arg.profile.id);
     return undefined;
   };
 
@@ -510,12 +508,13 @@ export function registerCommands(ctx: vscode.ExtensionContext, state: Switchboar
   });
 
   reg('claudeSwitchboard.removeFolderRule', async (arg: Arg) => {
-    let rule: { folder: string } | undefined = arg && typeof arg !== 'string' && arg.type === 'rule' ? arg.rule : undefined;
-    if (!rule) {
-      const items = state.reg.folderRules.map((r) => ({ label: r.folder, description: state.find(r.profileId)?.name ?? r.profileId, rule: r }));
-      if (!items.length) return void vscode.window.showInformationMessage('There are no folder rules.');
-      rule = (await vscode.window.showQuickPick(items, { title: 'Remove folder rule' }))?.rule;
-    }
+    // From an account's right-click menu: only that account's rules.
+    const owner = fromArg(arg);
+    const items = state.reg.folderRules
+      .filter((r) => !owner || r.profileId === owner.id)
+      .map((r) => ({ label: r.folder, description: state.find(r.profileId)?.name ?? r.profileId, rule: r }));
+    if (!items.length) return void vscode.window.showInformationMessage(owner ? `"${owner.name}" has no folder rules.` : 'There are no folder rules.');
+    const rule = (await vscode.window.showQuickPick(items, { title: owner ? `Remove a folder rule of "${owner.name}"` : 'Remove folder rule' }))?.rule;
     if (rule) removeRule(rule.folder);
   });
 

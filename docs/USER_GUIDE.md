@@ -41,7 +41,7 @@ This guide covers everything you can do with Claude Switchboard, in the order yo
 | Place | What it shows | What clicking does |
 | --- | --- | --- |
 | **Status bar** (bottom left) | The window's account and a short form of its email, for example `💼 Work · alex@acme`, in its colour. It is highlighted with **· Sign in** when the account has no login yet. | Not signed in: opens the sign-in options. Signed in: opens the account switcher. Hover for full email, organisation, plan and quick links. |
-| **Activity bar → Claude Switchboard → Accounts** | A card per account: icon, name, email, organisation and plan, a ★ on the default for new windows, its folder rules and folder. The window's own account has a coloured edge and **In use here**. | Buttons on each card: **Use here** or **Sign in**, then icons for new window, edit and ⋯ more actions. Click ☆ to make it the default for new windows. **Right-click a card** for every action. |
+| **Activity bar → Claude Switchboard → Accounts** | A flat list: this window's account first, then the other accounts and **Add account**. Each row shows icon, name and short email, with **✓** (this window), **★** (default for new windows) or **!** (not signed in) at the end. A count on the activity-bar icon shows accounts waiting for a sign-in. | **Click** an account for all its actions. Hover buttons: **Sign in** (if needed), **Use in This Window**, **Open in New Window**, ☆ **Make Default for New Windows**, **Edit**. Right-click works too. |
 | **Command palette** | Every command starts with `Claude Switchboard:` | |
 | **Keyboard** | `Cmd+Alt+Shift+C` (macOS) or `Ctrl+Alt+Shift+C` | Opens the account switcher. |
 
@@ -96,7 +96,7 @@ Use **Open in New Window as…** (sidebar button, right-click menu, or command),
 
 Open **Edit Account** in any of these ways:
 
-- click ✏️ on its card in the Accounts sidebar;
+- click ✏️ on its row in the Accounts sidebar;
 - right-click it and choose **Edit Account…**;
 - choose **Edit this account…** in the switcher;
 - use the **Edit** link in the status bar tooltip.
@@ -119,26 +119,21 @@ Renaming, recolouring or changing the icon never affects the login, the conversa
 
 ## The Accounts sidebar
 
-Each account is a card showing:
+It's kept simple and small: one row per account, showing its **icon** in its colour, its **name** and a short form of its **email**. A tiny letter at the end of the row tells you its state, the same way the Git view marks changed files:
 
-- its **icon and colour**, **name**, **email**, **organisation and plan**;
-- **Not signed in yet**, when it still needs a login;
-- a **★** if it is the default for new windows;
-- its **folder rules** (✕ removes one) and its **folder**.
-
-The account this window uses has a coloured edge and **In use here**.
-
-| On a card | Does |
+| Mark | Meaning |
 | --- | --- |
-| **Use here** / **Sign in** | The main action: switch this window to the account, or sign it in |
-| ☆ / ★ (top right) | Make it the default for new windows; click ★ again to go back to the original account |
-| New-window icon | Open a new window that uses this account |
-| ✏️ | Edit Account |
-| ⋯, Enter, or **right-click** | Every action: use here, new window, sign in, default, folder rule, rename, colour, icon, terminal, reveal folder, delete |
+| **✓**, name in the account's colour | The account this window uses |
+| **★** | The default for new windows |
+| **!**, name in the warning colour | Not signed in yet |
+
+When an account still needs a sign-in, the Switchboard icon in the activity bar shows a count, and a one-line hint appears above the list if it's this window's account. Hover a row for the full details, including its folder.
+
+The list is flat and nothing expands: **this window's account comes first**, then your other accounts and **Add account**. Hover a row for its full email, organisation and plan, folder rules and folder.
+
+Hovering a row shows buttons for **Sign in** (only when needed), **Use in This Window**, **Open in New Window**, **Make Default for New Windows** (☆) and **Edit**. **Click** a row, or right-click it, for every action: also sign in, folder rules (add or remove), rename, colour, icon, terminal, reveal folder and delete.
 
 The view's title bar has **Add**, **Switch**, **Doctor** and **Refresh**. Its `⋯` menu has folder rules, the new-window default, Open in New Window, Getting started, What's new, Settings and Remove All.
-
-Prefer a dense list? Open the `⋯` menu of the Claude Switchboard sidebar and turn on **Compact List**. That is the one-line-per-account view from 0.1/0.2.
 
 ## Folder rules and the new-window default
 
@@ -148,7 +143,7 @@ Switchboard picks the account for a window in this order:
 2. An account you chose earlier in that window.
 3. `CLAUDE_CONFIG_DIR`, if VS Code itself was started with it set (shown as **External** when it isn't one of your accounts).
 4. A **folder rule**: the most specific rule containing the window's folder wins.
-5. The **new-window default**: the account with the ★. Set it with the ☆ on its card, **Make Default for New Windows**, or Edit Account → New windows.
+5. The **new-window default**: the account with the ★. Set it with the ☆ on its row, **Make Default for New Windows**, or Edit Account → New windows.
 6. **Default**.
 
 **Folder rules** are the hands-free option. For example, add `~/code/client-x` to the *Client X* account and every project under that folder opens with it. Add a rule from **Edit Account → Folder rules**, or with **Always Use for a Folder…**. Rules appear under their account in the sidebar, with a ✕ to remove them.

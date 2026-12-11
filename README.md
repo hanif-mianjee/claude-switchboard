@@ -38,7 +38,7 @@ Your existing setup appears as **Default**. It is never changed.
 | | |
 | --- | --- |
 | ![Status bar with account tooltip](docs/img/screenshot-2-status-bar.png) | **Status bar:** the window's account and a short form of its email (`Work · alex@acme`), in its colour. Hover for email, organisation and plan; click to switch. If the account isn't signed in yet, it's highlighted and a click starts sign-in. |
-| ![Accounts sidebar](docs/img/screenshot-3-sidebar.png) | **Accounts sidebar:** a card per account with its icon, email, organisation and plan, folder rules, and the one this window uses. ★ marks the default for new windows. Right-click a card for every action. |
+| ![Accounts sidebar](docs/img/screenshot-3-sidebar.png) | **Accounts sidebar:** a small flat list, with this window's account first. Git-style marks show **✓** this window, **★** the default for new windows and **!** not signed in. Hover for Use here, Open in new window, ☆ Default and Edit; click for every action. |
 | ![Account switcher](docs/img/screenshot-4-switcher.png) | **Switcher:** `⌘⌥⇧C` / `Ctrl+Alt+Shift+C` from anywhere. |
 | ![Edit Account](docs/img/screenshot-5-edit-account.png) | **Edit Account:** name, colour, icon, sign-in, new-window default, folder rules and delete, all in one place. |
 
@@ -90,4 +90,4 @@ Switching a window restarts its extensions for about a second. Open editors stay
 
 ## License
 
-[MIT](LICENSE) © Hanif Mianjee. The bundled [Codicons](https://github.com/microsoft/vscode-codicons) icon font is © Microsoft, licensed CC BY 4.0.
+[MIT](LICENSE) © Hanif Mianjee.
