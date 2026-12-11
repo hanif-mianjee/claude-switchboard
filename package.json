@@ -2,7 +2,7 @@
   "name": "claude-switchboard",
   "displayName": "Claude Switchboard — Multiple Claude Code Accounts",
   "description": "Unofficial. Run several Claude Code accounts side by side: one account per VS Code window, one shared conversation history. Never touches Claude's settings or tokens; uninstall reverts everything.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "hanifmianjee",
   "author": {
     "name": "Hanif Mianjee"

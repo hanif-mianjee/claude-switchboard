@@ -26,7 +26,7 @@ Free and open source (MIT). No network access, no telemetry, no runtime dependen
 
 ## Quick start
 
-1. Install from the Marketplace or Open VSX, or run `code --install-extension claude-switchboard-0.2.0.vsix` with a file from [Releases](https://github.com/hanif-mianjee/claude-switchboard/releases).
+1. Install from the Marketplace or Open VSX, or run `code --install-extension claude-switchboard-0.3.0.vsix` with a file from [Releases](https://github.com/hanif-mianjee/claude-switchboard/releases).
 2. A welcome page opens. Click **Add account…** and pick a name, colour and icon.
 3. Choose **Use it in this window and sign in**. Claude Code shows its own sign-in screen.
 4. Open another window on your other account with **Open in New Window as…**. Both run side by side.

@@ -41,7 +41,7 @@ Open VSX (after the first publish): <https://open-vsx.org/extension/hanifmianjee
 - [ ] Manual end-to-end checklist in `docs/DEVELOPMENT.md` done on macOS, plus Windows/Linux if possible.
 - [ ] Version bumped with `npm run bump -- <part>` ([below](#versioning-with-bump2version)), with a `CHANGELOG.md` section and, for minor/major releases, a `WHATS_NEW` entry in `src/whatsNew.ts`.
 - [ ] Images regenerated if any UI or copy changed: `npm run assets`.
-- [ ] `npm run package` produces `claude-switchboard-0.2.0.vsix`, and `npx vsce ls` lists only `out/src`, `media`, `resources`, docs and the license.
+- [ ] `npm run package` produces `claude-switchboard-0.3.0.vsix`, and `npx vsce ls` lists only `out/src`, `media`, `resources`, docs and the license.
 - [ ] The VSIX was installed locally and its welcome page opened (fresh profile: `code --profile Test --install-extension …`).
 - [ ] The website is live on GitHub Pages and `privacy.html` loads.
 - [ ] A publisher and access token exist for both stores ([below](#one-time-setup)).
@@ -117,7 +117,7 @@ Plain `bump2version <part>` also works. It changes the files but doesn't commit 
 npm ci                  # clean install of dev tools
 npm test                # compile + 22 unit tests
 npm run assets          # (only if images changed) regenerate store-assets/ → media/ and docs/img/
-npm run package         # → claude-switchboard-0.2.0.vsix
+npm run package         # → claude-switchboard-0.3.0.vsix
 npx vsce ls --no-dependencies   # check exactly what ships
 ```
 
@@ -126,9 +126,9 @@ The VSIX contains compiled JS, `media/` (icon and logo), `resources/` (activity 
 Install the package locally:
 
 ```sh
-code --install-extension claude-switchboard-0.2.0.vsix
-cursor --install-extension claude-switchboard-0.2.0.vsix     # Cursor
-codium --install-extension claude-switchboard-0.2.0.vsix     # VSCodium
+code --install-extension claude-switchboard-0.3.0.vsix
+cursor --install-extension claude-switchboard-0.3.0.vsix     # Cursor
+codium --install-extension claude-switchboard-0.3.0.vsix     # VSCodium
 ```
 
 The `.vsix` file is git-ignored. Attach it to the GitHub Release instead.
