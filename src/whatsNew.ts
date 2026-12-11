@@ -4,6 +4,16 @@
  * Plain text only (rendered escaped). Keep each item to one sentence.
  */
 export const WHATS_NEW: Record<string, { title: string; items: string[] }> = {
+  '0.3': {
+    title: 'A roomier sidebar, a default account, and email in the status bar',
+    items: [
+      'The Accounts sidebar is now a card per account: icon, email, organisation and plan, folder rules, and quick buttons.',
+      'Right-click any card for every action, or use its ⋯ button.',
+      'Click the ☆ on a card to make that account the default for new windows.',
+      'The status bar shows a short form of the email next to the account name (setting: Status Bar: Email).',
+      'Prefer the old one-line list? Turn on Compact List from the sidebar’s ⋯ menu.',
+    ],
+  },
   '0.2': {
     title: 'Edit Account, icons and one-click sign-in',
     items: [

@@ -50,3 +50,16 @@ export function readIdentity(globalJsonPath: string): Identity {
   cache.set(globalJsonPath, { mtimeMs, value });
   return value;
 }
+
+/**
+ * A compact form of an email for tight spaces such as the status bar:
+ * the part before `@` plus the first label of the domain, cut to `max` characters.
+ *   alex@acme.dev                          → alex@acme
+ *   alexandra.rivera@northwind-traders.com → alexandra.rivera@northw…
+ */
+export function shortEmail(email: string | undefined, max = 24): string | undefined {
+  if (!email) return undefined;
+  const at = email.indexOf('@');
+  const short = at > 0 ? `${email.slice(0, at)}@${email.slice(at + 1).split('.')[0]}` : email;
+  return short.length > max ? short.slice(0, max - 1) + '…' : short;
+}

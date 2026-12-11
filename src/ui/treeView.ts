@@ -60,7 +60,7 @@ export class ProfilesTree implements vscode.TreeDataProvider<Node> {
     const parts: string[] = [];
     if (active) parts.push('✓ this window');
     parts.push(id.signedIn ? id.email ?? 'signed in' : 'not signed in');
-    if (this.state.reg.newWindowProfile === p.id && p.id !== DEFAULT_PROFILE_ID) parts.push('new windows');
+    if (this.state.reg.newWindowProfile === p.id) parts.push('★ new windows');
     item.description = parts.join(' · ');
 
     const md = new vscode.MarkdownString(undefined, true);

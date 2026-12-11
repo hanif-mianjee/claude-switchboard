@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 — 2026-12-11
+
+- **New Accounts sidebar with cards.** Each account shows its icon, name, email, organisation and plan, folder rules and folder. The window's account is highlighted with **In use here**. Each card has **Use here** / **Sign in**, plus new-window, edit and ⋯ buttons; right-click a card for every action. The old one-line list is still available as **Compact List** (hidden by default).
+- **Make any account the default for new windows** with the ☆ on its card, from the right-click menu, Edit Account, or the sidebar's `⋯` menu. Click ★ again to go back to the original account.
+- **Status bar shows the email** in a short form next to the name (`Work · alex@acme`). The new setting `claudeSwitchboard.statusBar.email` is `short` (default), `full` or `hidden`, and replaces `statusBar.showEmail`.
+- **More sidebar actions:** Switch, folder rules, new-window default, Open in New Window, Getting started, What's new and Settings in the view's title bar and `⋯` menu; an **Account Actions…** menu for every account.
+- Add Account names the account in the colour and icon steps.
+- Store images updated for the new sidebar and status bar.
+
 ## 0.2.0 — 2026-12-10
 
 - **Fix:** clicking the status bar when the window's account isn't signed in now starts sign-in. The item is highlighted (`<name> · Sign in`) and opens the sign-in options: the Claude Code panel, a terminal, or another account.

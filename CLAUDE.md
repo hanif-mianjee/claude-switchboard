@@ -40,7 +40,8 @@ These are stated in README, SECURITY.md, the website, the welcome page and the s
 | `src/extension.ts` | Activation order: resolve + apply the env **synchronously first**, then UI, watchers, welcome, background Doctor |
 | `src/state.ts` | Per-window resolution/apply, profile view model, `claudeStartedFirst` |
 | `src/commands.ts` | All commands: switcher, `statusBarClick` (sign-in when not signed in), sign-in flow, Edit hub, add/delete, folder rules |
-| `src/ui/statusBar.ts`, `treeView.ts`, `doctor.ts`, `welcome.ts` | UI. `welcome.ts` is the install welcome and update "what's new" webview |
+| `src/ui/accountsView.ts` | **Accounts** sidebar (webview view, the main view): cards, buttons, `data-vscode-context` right-click menus (`webview/context` in package.json) |
+| `src/ui/statusBar.ts`, `treeView.ts`, `doctor.ts`, `welcome.ts` | UI. `treeView.ts` is the hidden-by-default **Compact List**; `welcome.ts` is the install welcome and update "what's new" webview |
 | `src/whatsNew.ts` | `WHATS_NEW` keyed `major.minor`; **add an entry for every minor/major** (a test enforces it) |
 | `src/core/*` | **No `vscode` imports** (used by the uninstall hook and tests): paths, registry, linker, seed, resolver, handoff, keychain, identity, cli, profiles (create/delete/revert) |
 | `src/uninstall.ts` | `vscode:uninstall` entry |
@@ -80,6 +81,8 @@ npm run bump -- minor       # version everywhere + lockfile + commit + tag (need
 
 ## Gotchas
 
+- Webviews use VS Code's Codicons font, copied from the `@vscode/codicons` devDependency into `media/codicons/` (git-ignored) by `npm run compile`. That is an asset, not a runtime dependency. Keep its CC BY 4.0 attribution in the README.
+- Status bar email: `claudeSwitchboard.statusBar.email` = `short` (default, `shortEmail()` in `core/identity.ts`), `full` or `hidden`.
 - `.vscodeignore` is an allowlist (`**` then `!out/src/**`, `!media/**`, …). New runtime folders must be added there.
 - Compiled output is `out/src/...` and `out/test/...`, because `rootDir` is `.`.
 - bump2version 1.0.1 can't do multi-line `search`. Use a `file(label):path` section for a second pattern in the same file, and keep version strings in unique forms (`>v0.2.0<`, `"softwareVersion":"0.2.0"`, `claude-switchboard-0.2.0.vsix`).

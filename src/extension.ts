@@ -5,6 +5,7 @@ import { syncAllLinks } from './core/profiles';
 import { SwitchboardState } from './state';
 import { runDoctor } from './ui/doctor';
 import { StatusBar } from './ui/statusBar';
+import { ACCOUNTS_VIEW_ID, AccountsView } from './ui/accountsView';
 import { ProfilesTree } from './ui/treeView';
 import { WelcomePage } from './ui/welcome';
 
@@ -23,7 +24,8 @@ export function activate(ctx: vscode.ExtensionContext): void {
   const status = new StatusBar(state);
   const tree = new ProfilesTree(state);
   const view = vscode.window.createTreeView('claudeSwitchboard.profiles', { treeDataProvider: tree, showCollapseAll: false });
-  ctx.subscriptions.push(state, out, status, view);
+  const cards = new AccountsView(ctx, state);
+  ctx.subscriptions.push(state, out, status, view, cards, vscode.window.registerWebviewViewProvider(ACCOUNTS_VIEW_ID, cards));
 
   const render = () => {
     status.render();

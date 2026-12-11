@@ -146,7 +146,9 @@ const CODE = [
 function statusBar(x, y, w, acct, o = {}) {
   const { h = 24, size = 12.5, warn = false, highlight = false, label = null, right = 'Ln 6, Col 31  ·  UTF-8  ·  TypeScript' } = o;
   let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.card2}"/><line x1="${x}" y1="${y}" x2="${x + w}" y2="${y}" stroke="${C.line}"/>`;
-  const text = label ?? acct.name;
+  // Matches the extension's default `statusBar.email: "short"` (name · local@firstDomainLabel).
+  const short = acct.email ? acct.email.replace(/@([^.]+).*$/, '@$1') : null;
+  const text = label ?? (short ? `${acct.name} · ${short}` : acct.name);
   const iw = Math.round(tw(text, size) + size * 2.6 + 14);
   const ix = x + 8;
   if (warn) s += `<rect x="${ix}" y="${y + 1}" width="${iw}" height="${h - 1}" fill="${C.warnBg}"/>`;
@@ -327,52 +329,85 @@ function ss2() {
 }
 
 // ===================== 3. Sidebar =====================
-function accountsSidebar(x, y, w, h, o = {}) {
-  const { hover = 1 } = o;
+// Five-point star centred at (cx, cy).
+function star(cx, cy, r, fill, stroke) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.45 : r;
+    pts.push(`${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`);
+  }
+  return `<polygon points="${pts.join(' ')}" fill="${fill || 'none'}" stroke="${stroke || fill}" stroke-width="1.6" stroke-linejoin="round"/>`;
+}
+function dots(cx, cy, fill) {
+  return [-6, 0, 6].map((d) => `<circle cx="${cx + d}" cy="${cy}" r="1.8" fill="${fill}"/>`).join('');
+}
+// The Accounts sidebar as cards (matches src/ui/accountsView.ts).
+function accountsSidebar(x, y, w, h) {
   let s = T(x + 18, y + 26, 'CLAUDE SWITCHBOARD', { size: 12, weight: 700, fill: C.sub, ls: 0.8 });
   s += `<rect x="${x}" y="${y + 40}" width="${w}" height="30" fill="${C.card}"/>`;
   s += T(x + 14, y + 60, '⌄', { size: 14, fill: C.sub });
   s += T(x + 30, y + 61, 'ACCOUNTS', { size: 12.5, weight: 700, fill: C.ink, ls: 0.6 });
+  s += T(x + 116, y + 61, 'Work', { size: 12.5, fill: C.faint });
   [['plus', 0], ['pulse', 1], ['swap', 2]].forEach(([g, i]) => { s += glyph(g, x + w - 22 - i * 26, y + 55, 15, C.sub); });
-  const rows = [
-    { a: A.personal, desc: '✓ this window · alex@personal.dev' },
-    { a: A.work, desc: 'alex@acme.dev · Team' },
-    { rule: true },
-    { a: A.client, desc: 'not signed in' },
+
+  const cx = x + 14, cw = w - 28;
+  const cards = [
+    { a: A.personal, lines: [A.personal.email, A.personal.plan], btn: 'Use here' },
+    { a: A.work, lines: [A.work.email, 'Acme · Team'], active: true, star: true, rule: RULE_FOLDER },
+    { a: A.client, warn: true, btn: 'Sign in' },
   ];
-  let ry = y + 84;
-  const RH = 40;
-  rows.forEach((r, i) => {
-    if (r.rule) {
-      s += glyph('folder', x + 52, ry + RH / 2, 16, C.sub);
-      s += T(x + 68, ry + RH / 2 + 5.5, RULE_FOLDER, { size: 15, fill: C.ink, mono: true });
-      s += T(x + 68 + tw(RULE_FOLDER, 15, true) + 10, ry + RH / 2 + 5.5, 'always uses this account', { size: 13.5, fill: C.faint });
-      ry += RH;
-      return;
+  let cy = y + 84;
+  cards.forEach((c) => {
+    const ch = (c.lines ? 114 : 96) + (c.star ? 30 : 0) + (c.rule ? 26 : 0);
+    s += `<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="10" fill="${C.card}" stroke="${c.active ? c.a.color : C.line2}" stroke-opacity="${c.active ? 0.8 : 1}"/>`;
+    if (c.active) s += `<rect x="${cx}" y="${cy + 6}" width="3" height="${ch - 12}" rx="1.5" fill="${c.a.color}"/>`;
+    // avatar
+    s += `<rect x="${cx + 12}" y="${cy + 12}" width="34" height="34" rx="9" fill="${c.a.color}" fill-opacity="0.16" stroke="${c.a.color}" stroke-opacity="0.4"/>`;
+    s += glyph(c.a.icon, cx + 29, cy + 29, 18, c.a.color, 1.9);
+    s += T(cx + 58, cy + 27, c.a.name, { size: 16, weight: 700, fill: C.ink });
+    s += c.star ? star(cx + cw - 22, cy + 22, 8, C.amber) : star(cx + cw - 22, cy + 22, 8, 'none', C.faint);
+    let ly = cy + 46;
+    if (c.warn) {
+      s += T(cx + 58, ly, '⚠ Not signed in yet', { size: 13.5, fill: C.amber });
+      ly += 4;
+    } else {
+      s += T(cx + 58, ly, c.lines[0], { size: 13.5, fill: C.ink });
+      s += T(cx + 58, ly + 18, c.lines[1], { size: 12.5, fill: C.sub });
+      ly += 22;
     }
-    const isHover = i === hover;
-    if (isHover) s += `<rect x="${x}" y="${ry}" width="${w}" height="${RH}" fill="${C.line}" fill-opacity="0.55"/>`;
-    if (i === 0) s += `<rect x="${x}" y="${ry}" width="3" height="${RH}" fill="${C.amber}"/>`;
-    if (r.a === A.work) s += T(x + 16, ry + RH / 2 + 5, '⌄', { size: 13, fill: C.sub });
-    s += glyph(r.a.icon, x + 38, ry + RH / 2, 19, r.a.color, 1.9);
-    s += T(x + 58, ry + RH / 2 + 6, r.a.name, { size: 17, weight: 600, fill: C.ink });
-    const dx = x + 58 + tw(r.a.name, 17) + 10;
-    s += T(dx, ry + RH / 2 + 5.5, r.desc, { size: 14, fill: r.a === A.client ? C.amber : C.sub });
-    if (isHover) {
-      [['edit', 0], ['window', 1], ['swap', 2]].forEach(([g, k]) => {
-        const bx = x + w - 26 - k * 30;
-        s += `<rect x="${bx - 12}" y="${ry + 8}" width="24" height="24" rx="5" fill="${C.card}"/>`;
-        s += glyph(g, bx, ry + RH / 2, 15, C.ink);
-      });
+    if (c.star) {
+      const bw = 176;
+      s += `<rect x="${cx + 58}" y="${ly + 10}" width="${bw}" height="22" rx="11" fill="none" stroke="${C.amber}" stroke-opacity="0.5"/>`;
+      s += star(cx + 72, ly + 21, 5, C.amber);
+      s += T(cx + 82, ly + 25.5, 'default for new windows', { size: 12, fill: C.amber });
+      ly += 30;
     }
-    if (r.a === A.client) {
-      const bx = x + w - 26;
-      s += glyph('signin', bx, ry + RH / 2, 15, C.amber);
+    if (c.rule) {
+      s += glyph('folder', cx + 66, ly + 14, 13, C.sub);
+      s += T(cx + 78, ly + 18.5, c.rule, { size: 12.5, fill: C.sub, mono: true });
+      s += glyph('close', cx + cw - 22, ly + 14, 12, C.faint);
+      ly += 26;
     }
-    ry += RH;
+    // footer
+    const fy = cy + ch - 22;
+    if (c.btn) {
+      const bw = tw(c.btn, 13.5) + 38;
+      s += `<rect x="${cx + 12}" y="${fy - 13}" width="${bw}" height="26" rx="5" fill="${c.warn ? C.amber : '#2F6FDB'}"/>`;
+      s += glyph(c.warn ? 'signin' : 'swap', cx + 26, fy, 13, c.warn ? C.onAmber || '#1A1203' : '#FFFFFF');
+      s += T(cx + 38, fy + 5, c.btn, { size: 13.5, weight: 600, fill: c.warn ? '#1A1203' : '#FFFFFF' });
+    } else {
+      s += glyph('check', cx + 22, fy, 14, c.a.color, 2.2);
+      s += T(cx + 34, fy + 5, 'In use here', { size: 13.5, fill: c.a.color });
+    }
+    s += glyph('window', cx + cw - 78, fy, 14, C.sub);
+    s += glyph('edit', cx + cw - 52, fy, 14, C.sub);
+    s += dots(cx + cw - 24, fy, C.sub);
+    cy += ch + 12;
   });
-  s += glyph('plus', x + 38, ry + RH / 2, 17, C.teal);
-  s += T(x + 58, ry + RH / 2 + 6, 'Add account…', { size: 16, fill: C.teal });
+  s += `<rect x="${cx}" y="${cy}" width="${cw}" height="40" rx="8" fill="none" stroke="${C.line2}" stroke-dasharray="5 4"/>`;
+  s += glyph('plus', cx + cw / 2 - 52, cy + 20, 15, C.teal);
+  s += T(cx + cw / 2 - 38, cy + 25, 'Add account', { size: 15, fill: C.teal });
   return s;
 }
 function ss3() {
@@ -381,14 +416,14 @@ function ss3() {
   s += brandTag(60, 64);
   s += headline(60, 150, 'All your accounts,', 'one sidebar.', { size: 44 });
   const bullets = [
-    'Colour + icon per account, email at a glance',
-    'Use in this window, or open a new window as…',
-    'Folder rules: ~/code/acme always opens as Work',
-    'Click an account to edit it',
+    'Roomy cards: icon, email, organisation and plan',
+    'Star an account: default for new windows',
+    'Folder rules: ~/code/acme/api always opens as Work',
+    'Right-click a card for every action',
   ];
   bullets.forEach((b, i) => { const y = 286 + i * 46; s += glyph('check', 76, y - 7, 22, C.teal, 2.4); s += T(102, y, b, { size: 19, fill: C.sub }); });
   const win = vscodeWindow(560, 110, 680, 620, {
-    acct: A.personal, title: 'side-project — VS Code', chat: false,
+    acct: A.work, title: 'api — VS Code', chat: false,
     sidebar: (x, y, w, h) => accountsSidebar(x, y, w, h), sidebarW: 440,
   });
   s += win.svg;

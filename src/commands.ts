@@ -31,10 +31,12 @@ export function registerCommands(ctx: vscode.ExtensionContext, state: Switchboar
 
   // ===== helpers =====
 
-  const fromArg = (arg: Arg): Profile | undefined => {
+  const fromArg = (arg: Arg | { profileId?: unknown }): Profile | undefined => {
     if (!arg) return undefined;
     if (typeof arg === 'string') return state.find(arg);
-    if (arg.type === 'profile' || arg.type === 'rule') return state.find(arg.profile.id);
+    // Right-click on an account card: VS Code passes the card's data-vscode-context.
+    if ('profileId' in arg && typeof arg.profileId === 'string') return state.find(arg.profileId);
+    if ('type' in arg && (arg.type === 'profile' || arg.type === 'rule') && arg.profile) return state.find(arg.profile.id);
     return undefined;
   };
 
@@ -303,6 +305,46 @@ export function registerCommands(ctx: vscode.ExtensionContext, state: Switchboar
     return true;
   };
 
+  const toggleNewWindowDefault = (p: Profile) => {
+    const already = state.reg.newWindowProfile === p.id && !p.isDefault;
+    updateRegistry((r) => (r.newWindowProfile = already ? DEFAULT_PROFILE_ID : p.id));
+    state.reload();
+    const target = already ? state.find(DEFAULT_PROFILE_ID)! : p;
+    void vscode.window.showInformationMessage(
+      `New windows now start with "${target.name}" (unless a folder rule or that window's own choice says otherwise). Open windows keep their account.`,
+    );
+  };
+
+  /** Every action for one account, for the card's ⋯ button, Enter key, and the palette. */
+  const moreActionsFlow = async (p: Profile) => {
+    const id = state.identity(p);
+    const here = state.active?.id === p.id;
+    const isNewDefault = state.reg.newWindowProfile === p.id;
+    const items: Action[] = [
+      ...(!here ? [{ label: '$(arrow-swap) Use in this window', run: () => useInThisWindow(p) }] : []),
+      { label: '$(empty-window) Open in new window…', run: () => openFolderAs(p) },
+      ...(!id.signedIn ? [{ label: '$(sign-in) Sign in…', run: () => signInFlow(p) }] : []),
+      { label: '', kind: vscode.QuickPickItemKind.Separator },
+      {
+        label: isNewDefault ? '$(star-full) Default for new windows' : '$(star-empty) Make default for new windows',
+        description: isNewDefault && !p.isDefault ? 'select to go back to the original account' : undefined,
+        run: () => toggleNewWindowDefault(p),
+      },
+      { label: '$(folder) Always use for a folder…', run: () => addFolderRuleFor(p) },
+      { label: '', kind: vscode.QuickPickItemKind.Separator },
+      { label: '$(edit) Edit account…', run: () => editFlow(p) },
+      { label: '$(tag) Rename…', run: async () => { const n = await askName(p.name, `Rename "${p.name}"`, p.id); if (n) saveProfile(p, { name: n }); } },
+      { label: '$(paintcan) Change colour…', run: async () => { const c = await askColor(p.color, `Colour for "${p.name}"`); if (c) saveProfile(p, { color: c }); } },
+      { label: `$(${p.icon}) Change icon…`, run: async () => { const i = await askIcon(p.icon, p.color, `Icon for "${p.name}"`); if (i) saveProfile(p, { icon: i }); } },
+      { label: '', kind: vscode.QuickPickItemKind.Separator },
+      { label: '$(terminal) Sign in from terminal', run: () => signInTerminal(p) },
+      { label: '$(copy) Copy terminal command', run: () => vscode.commands.executeCommand('claudeSwitchboard.copyCliCommand', p.id) },
+      { label: '$(folder-opened) Reveal account folder', run: () => vscode.commands.executeCommand('revealFileInOS', vscode.Uri.file(p.displayDir)) },
+      ...(!p.isDefault ? [{ label: '', kind: vscode.QuickPickItemKind.Separator }, { label: '$(trash) Delete account…', run: () => deleteFlow(p) }] : []),
+    ];
+    await menu(items, { title: `${p.name}${id.email ? ` · ${id.email}` : ''}`, placeHolder: 'Choose an action' });
+  };
+
   /** The "Edit Account" hub: every property in one place, re-shown after each change. */
   const editFlow = async (start: Profile) => {
     let p: Profile | undefined = start;
@@ -333,10 +375,7 @@ export function registerCommands(ctx: vscode.ExtensionContext, state: Switchboar
         {
           label: '$(window) New windows',
           description: isNewWindowDefault ? 'use this account by default ✓' : 'select to make this the default',
-          run: () => {
-            updateRegistry((r) => (r.newWindowProfile = isNewWindowDefault ? DEFAULT_PROFILE_ID : cur.id));
-            state.reload();
-          },
+          run: () => toggleNewWindowDefault(cur),
         },
         { label: '$(folder) Folder rules', description: rules ? `${rules} folder(s)` : 'none', run: () => folderRulesFlow(cur) },
         { label: '', kind: vscode.QuickPickItemKind.Separator },
@@ -394,9 +433,9 @@ export function registerCommands(ctx: vscode.ExtensionContext, state: Switchboar
   reg('claudeSwitchboard.add', async () => {
     const name = await askName(undefined, 'Add Claude Account (1/4): name');
     if (!name) return;
-    const color = await askColor(undefined, 'Add Claude Account (2/4): colour');
+    const color = await askColor(undefined, `Add Claude Account (2/4): colour for "${name}"`);
     if (!color) return;
-    const icon = await askIcon(undefined, color, 'Add Claude Account (3/4): icon');
+    const icon = await askIcon(undefined, color, `Add Claude Account (3/4): icon for "${name}"`);
     if (!icon) return;
 
     const meta = createProfile(name, color, icon);
@@ -454,12 +493,16 @@ export function registerCommands(ctx: vscode.ExtensionContext, state: Switchboar
   });
 
   reg('claudeSwitchboard.setNewWindowDefault', async (arg: Arg) => {
-    const p = await pick(arg, 'Account for new windows');
-    if (!p) return;
-    updateRegistry((r) => (r.newWindowProfile = p.id));
-    state.reload();
-    void vscode.window.showInformationMessage(`New windows without a choice of their own will use "${p.name}".`);
+    const p = await pick(arg, 'Default account for new windows');
+    if (p) toggleNewWindowDefault(p);
   });
+
+  reg('claudeSwitchboard.moreActions', async (arg: Arg) => {
+    const p = await pick(arg, 'Account actions');
+    if (p) await moreActionsFlow(p);
+  });
+
+  reg('claudeSwitchboard.openSettings', () => vscode.commands.executeCommand('workbench.action.openSettings', '@ext:hanifmianjee.claude-switchboard'));
 
   reg('claudeSwitchboard.addFolderRule', async (arg: Arg) => {
     const p = await pick(arg, 'Always use an account for a folder');
@@ -467,7 +510,7 @@ export function registerCommands(ctx: vscode.ExtensionContext, state: Switchboar
   });
 
   reg('claudeSwitchboard.removeFolderRule', async (arg: Arg) => {
-    let rule = arg && typeof arg !== 'string' && arg.type === 'rule' ? arg.rule : undefined;
+    let rule: { folder: string } | undefined = arg && typeof arg !== 'string' && arg.type === 'rule' ? arg.rule : undefined;
     if (!rule) {
       const items = state.reg.folderRules.map((r) => ({ label: r.folder, description: state.find(r.profileId)?.name ?? r.profileId, rule: r }));
       if (!items.length) return void vscode.window.showInformationMessage('There are no folder rules.');

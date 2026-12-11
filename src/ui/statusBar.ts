@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { shortEmail } from '../core/identity';
 import { SwitchboardState } from '../state';
 
 const LINK_COMMANDS = [
@@ -38,7 +39,8 @@ export class StatusBar implements vscode.Disposable {
     }
 
     const id = this.state.identity(active);
-    const showEmail = cfg.get<boolean>('statusBar.showEmail', false);
+    const emailMode = cfg.get<string>('statusBar.email', 'short');
+    const email = emailMode === 'full' ? id.email : emailMode === 'hidden' ? undefined : shortEmail(id.email);
     const icon = `$(${active.icon})`;
 
     if (!id.signedIn) {
@@ -49,7 +51,7 @@ export class StatusBar implements vscode.Disposable {
       this.item.command = { command: 'claudeSwitchboard.statusBarClick', title: 'Sign in to Claude' };
       this.item.accessibilityInformation = { label: `Claude account ${active.name}, not signed in. Click to sign in.` };
     } else {
-      this.item.text = `${icon} ${active.name}${showEmail && id.email ? ` · ${id.email}` : ''}`;
+      this.item.text = `${icon} ${active.name}${email ? ` · ${email}` : ''}`;
       this.item.color = cfg.get<boolean>('statusBar.colorize', true) ? new vscode.ThemeColor(active.color) : undefined;
       this.item.command = { command: 'claudeSwitchboard.statusBarClick', title: 'Switch Claude account' };
       this.item.accessibilityInformation = { label: `Claude account: ${active.name}${id.email ? `, ${id.email}` : ''}. Click to switch.` };
@@ -63,6 +65,7 @@ export class StatusBar implements vscode.Disposable {
     } else {
       md.appendMarkdown('$(warning) **Not signed in yet.** Click to sign in.\n\n');
     }
+    if (this.state.reg.newWindowProfile === active.id) md.appendMarkdown('$(star-full) Default for new windows\n\n');
     md.appendMarkdown(`Config: \`${active.configDir ?? active.displayDir}\`\n\n`);
     if (this.state.claudeStartedFirst) {
       md.appendMarkdown('$(warning) Claude Code started before Switchboard in this window. Reload the window to be sure it uses this account.\n\n');

@@ -276,6 +276,15 @@ All screenshots use made-up data (`alex@personal.dev`, `alex@acme.dev`, "Acme").
 
 ## Release notes
 
+### 0.3.0
+
+```text
+• New: Accounts sidebar with a card per account — icon, email, organisation and plan, folder rules, quick buttons; right-click for every action
+• New: make any account the default for new windows (☆ on its card)
+• New: short email next to the account name in the status bar (setting: short / full / hidden)
+• More sidebar actions; the old one-line list remains as "Compact List"
+```
+
 ### 0.2.0
 
 ```text

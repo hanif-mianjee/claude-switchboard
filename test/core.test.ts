@@ -314,3 +314,14 @@ describe("what's new", () => {
     assert.ok(WHATS_NEW[current], `src/whatsNew.ts needs an entry for ${current}`);
   });
 });
+
+describe('short email for the status bar', () => {
+  it('keeps the name and the first domain label, and cuts long ones', async () => {
+    const { shortEmail } = await import('../src/core/identity');
+    assert.equal(shortEmail('alex@acme.dev'), 'alex@acme');
+    assert.equal(shortEmail('alexandra.rivera@northwind-traders.com'), 'alexandra.rivera@northw…');
+    assert.equal(shortEmail('alexandra.rivera@northwind-traders.com')!.length, 24);
+    assert.equal(shortEmail(undefined), undefined);
+    assert.equal(shortEmail('not-an-email'), 'not-an-email');
+  });
+});
