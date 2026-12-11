@@ -31,7 +31,7 @@ This guide covers everything you can do with Claude Switchboard, in the order yo
 2. Install it:
 
    ```sh
-   code --install-extension claude-switchboard-0.3.0.vsix
+   code --install-extension claude-switchboard-0.3.1.vsix
    ```
 
 3. Reload any VS Code window that was already open, so Switchboard starts before Claude Code in it.
