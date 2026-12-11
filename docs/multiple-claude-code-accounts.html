@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Use Multiple Claude Code Accounts in VS Code (Work &amp; Personal)</title>
+<meta name="description" content="Three ways to use more than one Claude Code account: CLAUDE_CONFIG_DIR aliases for the CLI, a separate OS user or WSL, or one account per VS Code window with a shared chat history. Pros, cons and setup.">
+<link rel="canonical" href="https://hanif-mianjee.github.io/claude-switchboard/multiple-claude-code-accounts.html">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="alternate icon" type="image/png" href="img/icon-256.png">
+<meta property="og:title" content="How to use multiple Claude Code accounts in VS Code">
+<meta property="og:description" content="Switch between work and personal Claude Code accounts without logging out: CLI aliases, separate users, or one account per VS Code window.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://hanif-mianjee.github.io/claude-switchboard/multiple-claude-code-accounts.html">
+<meta property="og:image" content="https://hanif-mianjee.github.io/claude-switchboard/img/og-1280x640.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0A0E1A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"How to use multiple Claude Code accounts in VS Code","description":"Three ways to use more than one Claude Code account at once, with pros, cons and setup.","author":{"@type":"Person","name":"Hanif Mianjee"},"datePublished":"2026-12-11","dateModified":"2026-12-11","mainEntityOfPage":"https://hanif-mianjee.github.io/claude-switchboard/multiple-claude-code-accounts.html","image":"https://hanif-mianjee.github.io/claude-switchboard/img/og-1280x640.png","about":["Claude Code","Visual Studio Code","CLAUDE_CONFIG_DIR"]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I be signed in to two Claude Code accounts at the same time?","acceptedAnswer":{"@type":"Answer","text":"Yes. Claude Code keeps one login per configuration folder, chosen with the CLAUDE_CONFIG_DIR environment variable. Two terminals, or two VS Code windows with Claude Switchboard, can each use a different folder and therefore a different account at the same time."}},{"@type":"Question","name":"How do I switch Claude Code accounts without logging out?","acceptedAnswer":{"@type":"Answer","text":"Give each account its own configuration folder instead of running /logout and /login. In a terminal, start Claude Code with CLAUDE_CONFIG_DIR pointing at that account\u2019s folder. In VS Code, Claude Switchboard does this per window and lets you switch from the status bar."}},{"@type":"Question","name":"Why doesn\u2019t CLAUDE_CONFIG_DIR in my terminal change the account in the VS Code extension?","acceptedAnswer":{"@type":"Answer","text":"The Claude Code panel in VS Code doesn\u2019t run in your terminal. It inherits the environment of the VS Code window\u2019s extension host, so variables set in your shell profile or terminal settings don\u2019t reach it. The claudeCode.environmentVariables setting does reach it, but it is machine-wide, so every window gets the same account."}},{"@type":"Question","name":"Do I lose my conversation history when I use a second account?","acceptedAnswer":{"@type":"Answer","text":"With plain CLAUDE_CONFIG_DIR folders, each account has its own history, so earlier chats seem to disappear when you switch. Claude Switchboard links the conversation folders back to ~/.claude, so every account sees and can resume the same history."}}]}
+</script>
+<style>
+  :root{
+    --bg:#0A0E1A; --card:#131A2E; --card2:#0E1426; --border:rgba(148,163,184,.14); --border2:rgba(148,163,184,.22);
+    --ink:#F8FAFC; --sub:#94A3B8; --faint:#64748B; --amber:#F5A524; --amber2:#FBBF4D; --violet:#A78BFA; --teal:#2DD4BF;
+    --head:'Space Grotesk',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--amber2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  :focus-visible{outline:2px solid var(--amber2);outline-offset:3px;border-radius:6px}
+  h1,h2{font-family:var(--head);letter-spacing:-.02em}
+  .wrap{max-width:780px;margin:0 auto;padding:26px 24px 70px}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  .top a.brand{display:inline-flex;align-items:center;gap:11px;color:var(--ink)}
+  .top a.brand:hover{text-decoration:none}
+  .top .logo{width:34px;height:34px;flex:none}
+  .top b{font-family:var(--head);font-weight:700;font-size:16.5px}
+  .back{font-family:var(--mono);font-size:13px;color:var(--sub)}
+  .back:hover{color:var(--ink);text-decoration:none}
+  h1{font-size:clamp(28px,5vw,36px);margin:.5em 0 .2em;font-weight:700}
+  h2{font-size:19px;margin:2em 0 .5em;color:var(--ink);display:flex;align-items:center;gap:10px}
+  h2::before{content:"";width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--violet));flex:none}
+  p,li{color:var(--sub)}
+  p b,li b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.86em;background:rgba(148,163,184,.1);padding:1px 6px;border-radius:5px;color:var(--ink);word-break:break-word}
+  .updated{font-family:var(--mono);font-size:13px;color:var(--faint)}
+  .tldr{background:linear-gradient(180deg,rgba(45,212,191,.07),transparent 80%),var(--card);
+    border:1px solid rgba(45,212,191,.25);border-radius:14px;padding:20px 22px;font-size:16.5px;color:var(--sub);margin-top:24px}
+  ul{padding-left:20px}li{margin:7px 0}
+  pre{font-family:var(--mono);font-size:13.5px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto;color:var(--ink);line-height:1.55}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--sub)}
+  th{color:var(--ink);font-family:var(--head);font-weight:600}
+  td b{color:var(--ink)} .ok{color:var(--teal)} .no{color:#F87171}
+  .tablewrap{overflow-x:auto}
+  h3{font-family:var(--head);font-size:16.5px;margin:1.6em 0 .3em;color:var(--ink)}
+  .cta{display:inline-flex;align-items:center;gap:8px;background:var(--amber);color:#1A1203;font-weight:700;padding:11px 20px;border-radius:10px;margin:8px 10px 0 0}
+  .cta:hover{text-decoration:none;background:var(--amber2)}
+  .cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--border2);font-weight:600}
+  .note{border-left:3px solid var(--violet);padding:4px 0 4px 14px;color:var(--sub)}
+  footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--border);color:var(--faint);font-size:13.5px;line-height:1.6}
+  footer a{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html" aria-label="Claude Switchboard home">
+      <svg class="logo" viewBox="0 0 128 128" aria-hidden="true">
+        <defs>
+          <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A2340"/><stop offset="1" stop-color="#0A0E1A"/></linearGradient>
+          <linearGradient id="pkn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5A524"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
+        </defs>
+        <rect x="2" y="2" width="124" height="124" rx="28" fill="url(#pbg)"/>
+        <rect x="2.5" y="2.5" width="123" height="123" rx="27.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.1"/>
+        <rect x="20" y="49" width="88" height="38" rx="19" fill="#0A0E1A" stroke="#33405F" stroke-width="3"/>
+        <circle cx="39" cy="68" r="6" fill="#33405F"/>
+        <circle cx="89" cy="68" r="13.5" fill="url(#pkn)"/>
+        <path d="M36 17 Q36 31 50 31 Q36 31 36 45 Q36 31 22 31 Q36 31 36 17 Z" fill="#F5A524"/>
+        <path d="M94 93 Q94 103 104 103 Q94 103 94 113 Q94 103 84 103 Q94 103 94 93 Z" fill="#A78BFA"/>
+      </svg>
+      <b>Claude Switchboard</b>
+    </a>
+  </div>
+  <a href="index.html" class="back">← Back to home</a>
+
+    <main>
+  <h1>How to use multiple Claude Code accounts in VS Code</h1>
+  <p class="updated">Updated December 2026 · 6 min read</p>
+
+  <div class="tldr"><b>In short:</b> Claude Code stores one login per configuration folder (<code>CLAUDE_CONFIG_DIR</code>). Give each account its own folder and you never have to log out to switch. In a terminal, a shell alias is enough. In the <b>VS Code extension</b>, the panel ignores your terminal’s variables, so you need a separate OS user or an extension that sets the folder per window.</div>
+
+  <h2>The problem: one login at a time</h2>
+  <p>Lots of developers have more than one Claude account: a personal Pro or Max plan and a Team or Enterprise seat at work, or a seat per client. Out of the box, Claude Code keeps <b>one login on your computer</b>. Switching means <code>/logout</code>, <code>/login</code>, a browser round-trip, and doing it all again later. You also can’t have a work window and a personal window open at the same time.</p>
+  <p>Below are the three approaches that actually work, from simplest to most complete.</p>
+
+  <h2>Option 1: terminal aliases with CLAUDE_CONFIG_DIR (CLI only)</h2>
+  <p>Point each account at its own folder and give it an alias in <code>~/.zshrc</code> or <code>~/.bashrc</code>:</p>
+<pre>alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
+alias claude-personal='claude'          # the default ~/.claude</pre>
+  <p>Run <code>claude-work</code> once and sign in with your work account. From then on, each alias starts Claude Code signed in to its own account, and two terminals can run both at once.</p>
+  <h3>Limits</h3>
+  <ul>
+    <li><b>The VS Code panel doesn’t follow it.</b> The Claude Code extension starts from the VS Code window, not from your terminal, so it keeps using the default account.</li>
+    <li><b>Separate history.</b> Each folder has its own <code>projects/</code>, so conversations from one account don’t show up in the other unless you link the folders yourself.</li>
+    <li><b>Separate settings.</b> Skills, agents, hooks, MCP servers and <code>CLAUDE.md</code> live per folder too, and hooks that hard-code <code>~/.claude</code> act on the wrong account.</li>
+  </ul>
+
+  <h2>Option 2: a separate OS user or WSL</h2>
+  <p>A second user account on your computer (or, on Windows, a WSL distribution) has its own home folder, so it keeps its own Claude Code login, and its own VS Code if you run one there. It works, but it’s heavy: separate files, separate settings, separate extensions, and switching users to change accounts.</p>
+
+  <h2>Option 3: one account per VS Code window (Claude Switchboard)</h2>
+  <p><a href="index.html">Claude Switchboard</a> is a free, open-source VS Code extension built for this case. Each VS Code window gets its own Claude Code account, so a work window and a personal window can run side by side.</p>
+  <ul>
+    <li><b>Per window, not per machine.</b> It sets <code>CLAUDE_CONFIG_DIR</code> for each window before Claude Code starts there. Switch from the status bar or with <code>⌘⌥⇧C</code> / <code>Ctrl+Alt+Shift+C</code>.</li>
+    <li><b>One shared history.</b> Every account’s folder links conversations, settings, skills, agents, commands and plugins back to <code>~/.claude</code>.</li>
+    <li><b>No token handling.</b> Claude Code keeps each account’s login itself (on macOS, a separate Keychain entry per folder). The extension never reads, copies or swaps credentials.</li>
+    <li><b>Terminals follow the window</b>, so the <code>claude</code> CLI in an integrated terminal uses the same account as the panel.</li>
+    <li><b>Clean uninstall:</b> removes the extra accounts and their logins, and never touches your original <code>~/.claude</code> or conversations.</li>
+  </ul>
+  <p><a class="cta" href="https://marketplace.visualstudio.com/items?itemName=hanifmianjee.claude-switchboard" target="_blank" rel="noopener">Install for VS Code</a><a class="cta ghost" href="https://open-vsx.org/extension/hanifmianjee/claude-switchboard" target="_blank" rel="noopener">Open VSX · Cursor, VSCodium</a></p>
+
+  <h2>Comparison</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Terminal aliases</th><th>Separate user / WSL</th><th>Claude Switchboard</th></tr></thead>
+    <tbody>
+      <tr><td><b>Works in the VS Code panel</b></td><td class="no">No</td><td class="ok">Yes, in that user’s VS Code</td><td class="ok">Yes, per window</td></tr>
+      <tr><td><b>Two accounts at the same time</b></td><td class="ok">Yes, in terminals</td><td class="ok">Yes</td><td class="ok">Yes, in windows and terminals</td></tr>
+      <tr><td><b>Shared conversation history</b></td><td class="no">No (manual linking)</td><td class="no">No</td><td class="ok">Yes</td></tr>
+      <tr><td><b>Shared settings, skills, MCP servers</b></td><td class="no">No</td><td class="no">No</td><td class="ok">Yes</td></tr>
+      <tr><td><b>Setup</b></td><td>One alias per account</td><td>A whole extra user</td><td>Install, add account, sign in</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>FAQ</h2>
+  <h3>Can I be signed in to two Claude Code accounts at the same time?</h3>
+  <p>Yes. Claude Code keeps one login per configuration folder, chosen with the <code>CLAUDE_CONFIG_DIR</code> environment variable. Two terminals, or two VS Code windows with Claude Switchboard, can each use a different folder and therefore a different account at the same time.</p>
+  <h3>How do I switch Claude Code accounts without logging out?</h3>
+  <p>Give each account its own configuration folder instead of running <code>/logout</code> and <code>/login</code>. In a terminal, start Claude Code with <code>CLAUDE_CONFIG_DIR</code> pointing at that account’s folder. In VS Code, Claude Switchboard does this per window and lets you switch from the status bar.</p>
+  <h3>Why doesn’t CLAUDE_CONFIG_DIR in my terminal change the account in the VS Code extension?</h3>
+  <p>The Claude Code panel in VS Code doesn’t run in your terminal. It inherits the environment of the VS Code window’s extension host, so variables set in your shell profile or terminal settings don’t reach it. The <code>claudeCode.environmentVariables</code> setting does reach it, but it is machine-wide, so every window gets the same account.</p>
+  <h3>Do I lose my conversation history when I use a second account?</h3>
+  <p>With plain <code>CLAUDE_CONFIG_DIR</code> folders, each account has its own history, so earlier chats seem to disappear when you switch. Claude Switchboard links the conversation folders back to <code>~/.claude</code>, so every account sees and can resume the same history.</p>
+
+  <p class="note">Claude Switchboard is unofficial and not affiliated with Anthropic. Use each account within its plan’s terms.</p>
+  </main>
+  <footer>Open source · MIT · © 2026 Hanif Mianjee · <a href="index.html">Claude Switchboard</a> · <a href="https://github.com/hanif-mianjee/claude-switchboard" target="_blank" rel="noopener">Source code</a> · <a href="privacy.html">Privacy</a><br>Unofficial — not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic.</footer>
+</div>
+</body>
+</html>

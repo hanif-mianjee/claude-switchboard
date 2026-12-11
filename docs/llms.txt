@@ -1,0 +1,18 @@
+# Claude Switchboard
+
+> Free, open-source (MIT) VS Code extension for using multiple Claude Code accounts at the same time: one Claude Code account per VS Code window, switch between work and personal accounts without logging out, and one shared conversation history. Unofficial; not affiliated with Anthropic.
+
+- Problem it solves: Claude Code keeps one login per machine, so switching accounts means /logout and /login. Setting CLAUDE_CONFIG_DIR in a terminal doesn't affect the Claude Code VS Code extension, and the claudeCode.environmentVariables setting applies to every window.
+- How it works: it sets CLAUDE_CONFIG_DIR for each VS Code window before Claude Code starts. Claude Code keeps a separate login per config folder (on macOS, a separate Keychain entry), so the extension never reads, copies or swaps tokens. Each account folder links conversations, settings, skills, agents, commands and plugins back to ~/.claude.
+- Features: status bar account indicator with short email, Accounts sidebar, switch with Cmd/Ctrl+Alt+Shift+C, "Open in New Window as…", default account for new windows, per-folder rules, terminals follow the window, Doctor with repairs, clean uninstall.
+- Works in: VS Code, Cursor, VSCodium and Windsurf (Open VSX), on macOS, Linux and Windows.
+
+## Links
+
+- [Website](https://hanif-mianjee.github.io/claude-switchboard/)
+- [How to use multiple Claude Code accounts in VS Code (guide)](https://hanif-mianjee.github.io/claude-switchboard/multiple-claude-code-accounts.html)
+- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=hanifmianjee.claude-switchboard)
+- [Open VSX](https://open-vsx.org/extension/hanifmianjee/claude-switchboard)
+- [Source code and README](https://github.com/hanif-mianjee/claude-switchboard)
+- [User guide](https://github.com/hanif-mianjee/claude-switchboard/blob/main/docs/USER_GUIDE.md)
+- [How it works](https://github.com/hanif-mianjee/claude-switchboard/blob/main/docs/HOW_IT_WORKS.md)

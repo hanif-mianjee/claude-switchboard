@@ -1,7 +1,7 @@
 {
   "name": "claude-switchboard",
-  "displayName": "Claude Switchboard — Multiple Claude Code Accounts",
-  "description": "Unofficial. Run several Claude Code accounts side by side: one account per VS Code window, one shared conversation history. Never touches Claude's settings or tokens; uninstall reverts everything.",
+  "displayName": "Claude Switchboard: Multiple Claude Code Accounts",
+  "description": "Use multiple Claude Code accounts in VS Code at the same time. Switch between work and personal accounts without logging out: one account per window, one shared chat history. Unofficial, open source.",
   "version": "0.3.1",
   "publisher": "hanifmianjee",
   "author": {
@@ -18,7 +18,7 @@
     "type": "git",
     "url": "https://github.com/hanif-mianjee/claude-switchboard.git"
   },
-  "homepage": "https://github.com/hanif-mianjee/claude-switchboard#readme",
+  "homepage": "https://hanif-mianjee.github.io/claude-switchboard/",
   "bugs": {
     "url": "https://github.com/hanif-mianjee/claude-switchboard/issues"
   },
@@ -34,13 +34,30 @@
   "keywords": [
     "claude",
     "claude code",
+    "claude-code",
     "anthropic",
+    "claude code multiple accounts",
     "multiple accounts",
+    "multi-account",
     "account switcher",
-    "profiles",
     "switch account",
+    "claude account",
+    "claude profiles",
+    "profiles",
+    "profile switcher",
+    "work and personal",
+    "claude max",
+    "claude pro",
+    "claude team",
+    "claude enterprise",
+    "CLAUDE_CONFIG_DIR",
+    "login",
+    "logout",
+    "account manager",
     "ai",
-    "multi-account"
+    "ai assistant",
+    "agent",
+    "chat"
   ],
   "extensionKind": [
     "workspace"

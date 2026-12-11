@@ -43,7 +43,8 @@ Open VSX (after the first publish): <https://open-vsx.org/extension/hanifmianjee
 - [ ] Images regenerated if any UI or copy changed: `npm run assets`.
 - [ ] `npm run package` produces `claude-switchboard-0.3.1.vsix`, and `npx vsce ls` lists only `out/src`, `media`, `resources`, docs and the license.
 - [ ] The VSIX was installed locally and its welcome page opened (fresh profile: `code --profile Test --install-extension …`).
-- [ ] The website is live on GitHub Pages and `privacy.html` loads.
+- [ ] The website is live on GitHub Pages and `privacy.html` and `multiple-claude-code-accounts.html` load.
+- [ ] The site is submitted to Google Search Console and Bing Webmaster Tools with `sitemap.xml` (see [SEO](#seo--discoverability)).
 - [ ] A publisher and access token exist for both stores ([below](#one-time-setup)).
 
 ---
@@ -192,37 +193,41 @@ Paste the matching [release notes](#release-notes) if you prefer hand-written on
 
 ## Store listing copy
 
-### Display name (Marketplace `displayName`, max ~50 shown)
+### Display name (Marketplace `displayName`; ~50 characters shown)
 
 ```text
-Claude Switchboard — Multiple Claude Code Accounts
+Claude Switchboard: Multiple Claude Code Accounts
 ```
 
-### Short description (`description`, first ~120 characters are shown in search)
+### Short description (`description`; the first ~120 characters show in search results)
+
+It leads with the search phrase and the benefit; "Unofficial" goes last so it doesn't use the visible part.
 
 ```text
-Unofficial. Run several Claude Code accounts side by side: one account per VS Code window, one shared conversation history. Never touches Claude's settings or tokens; uninstall reverts everything.
+Use multiple Claude Code accounts in VS Code at the same time. Switch between work and personal accounts without logging out: one account per window, one shared chat history. Unofficial, open source.
 ```
 
 ### GitHub repo description
 
 ```text
-Run several Claude Code accounts in VS Code at once: one per window, one shared conversation history. No token handling, clean uninstall. MIT.
+Use multiple Claude Code accounts in VS Code at the same time: one account per window, one shared chat history. No token handling, clean uninstall. MIT.
 ```
 
 ### GitHub topics
 
 ```text
-vscode-extension claude claude-code anthropic multi-account account-switcher developer-tools ai typescript
+vscode-extension claude claude-code anthropic multi-account account-switcher multiple-accounts developer-tools ai cursor open-vsx typescript
 ```
 
 ### Categories
 
 `Other`, `AI`, `Chat`
 
-### Keywords (`package.json → keywords`)
+### Keywords (`package.json → keywords`, 26 of 30 allowed)
 
-`claude`, `claude code`, `anthropic`, `multiple accounts`, `account switcher`, `profiles`, `switch account`, `ai`, `multi-account`
+`claude`, `claude code`, `claude-code`, `anthropic`, `claude code multiple accounts`, `multiple accounts`, `multi-account`, `account switcher`, `switch account`, `claude account`, `claude profiles`, `profiles`, `profile switcher`, `work and personal`, `claude max`, `claude pro`, `claude team`, `claude enterprise`, `CLAUDE_CONFIG_DIR`, `login`, `logout`, `account manager`, `ai`, `ai assistant`, `agent`, `chat`
+
+These mirror how people describe the problem in GitHub issues and blog posts. The Marketplace and VS Code's Extensions view match them in search.
 
 ### Long description
 
@@ -309,59 +314,36 @@ All screenshots use made-up data (`alex@personal.dev`, `alex@acme.dev`, "Acme").
 
 ## Announcement copy
 
-Use the made-up names in images; link the website.
-
-**X / Bluesky / Threads (≤ 280 characters)**
-
-```text
-I kept signing out and back in to switch Claude Code accounts in VS Code. So I built Claude Switchboard: one account per window, both running at once, one shared chat history. Open source, no token handling, clean uninstall.
-https://hanif-mianjee.github.io/claude-switchboard/
-```
-
-**LinkedIn**
-
-```text
-If you use Claude Code with more than one account (work and personal, or several clients), you know the routine: sign out, sign in, lose your place.
-
-Claude Switchboard is a small, open-source VS Code extension that gives every window its own Claude Code account, so two accounts can run side by side, while every account still sees the same conversation history.
-
-How it stays trustworthy:
-• It never reads or copies tokens. Claude Code keeps a separate login per account by itself.
-• It never edits Claude's settings, and uninstalling removes everything it created.
-• No network, no telemetry, about 2,000 lines of MIT-licensed TypeScript.
-
-Works in VS Code, Cursor and VSCodium. Unofficial, not affiliated with Anthropic.
-https://hanif-mianjee.github.io/claude-switchboard/
-```
-
-**Show HN / Reddit (r/ClaudeAI, r/vscode)**
-
-```text
-Title: Show HN: Claude Switchboard – one Claude Code account per VS Code window
-
-I use Claude Code with a work and a personal account, and switching meant logging out and back in. Each VS Code window has its own extension host process, and Claude Code reads CLAUDE_CONFIG_DIR and keeps a separate Keychain login per config dir. So a tiny extension that sets that variable per window, before Claude Code starts, gives you per-window accounts. No credential swapping.
-
-Conversations stay shared: each account's config dir links projects/, settings, skills etc. back to ~/.claude. Uninstall rescues anything left behind, removes the extra logins and folders, and never follows links.
-
-It's MIT, has no runtime dependencies, and has a Doctor command that repairs drift. Feedback very welcome, especially from Windows and Linux users.
-https://github.com/hanif-mianjee/claude-switchboard
-```
+See **[docs/MARKETING.md](docs/MARKETING.md)**. It has positioning, where to market (with each community's rules), a launch plan, and ready-to-paste posts for LinkedIn, X, Bluesky/Threads/Mastodon, Reddit, Show HN, Product Hunt, dev.to, GitHub issues and newsletters.
 
 ---
 
 ## SEO / discoverability
 
-Marketplace search weighs the **display name**, **keywords** and **description** most, then installs and ratings.
+Keyword research (December 2026): people search for **"Claude Code multiple accounts"**, **"switch Claude Code account without logging out"**, **"work and personal Claude Code account"**, **"two Claude Code accounts at the same time"** and **"CLAUDE_CONFIG_DIR"**. They repeatedly complain that **the VS Code extension ignores `CLAUDE_CONFIG_DIR`**. Today's top results are dev.to how-to posts and CLI-only switchers, so a VS Code-native answer has a clear gap to fill.
 
-- **Primary terms:** Claude Code, multiple accounts, account switcher, switch account, profiles, VS Code.
-- **Long-tail:**
-  - "use two claude code accounts at the same time"
-  - "switch claude account vscode"
-  - "claude code work and personal account"
-  - "claude code multiple profiles"
-  - "CLAUDE_CONFIG_DIR vscode"
-- Repeat the core terms naturally in the README's first two lines; the store previews them.
-- Ship all six screenshots in the README. Listings with media convert better.
-- Link the website and repo from each other, and from the README, `homepage` and `bugs` fields.
-- Ask early users for a rating; ratings strongly affect ranking.
-- Trademarks: "Claude Code" in keywords and description as compatibility is fine. See [Naming and trademark](#naming-and-trademark) for the display name.
+**Where each search surface is covered:**
+
+| Surface | What ranks it | Ours |
+| --- | --- | --- |
+| Marketplace and the VS Code Extensions view | `displayName`, `description`, `keywords`, then installs and ratings | The name contains "Multiple Claude Code Accounts". The description opens with "Use multiple Claude Code accounts in VS Code…". 26 keywords. |
+| Open VSX | Same fields | Same |
+| Google: website | Title, meta description, h1, content, structured data, sitemap | Title "Multiple Claude Code Accounts in VS Code · Claude Switchboard". The h1 opens with the same phrase. SoftwareApplication and FAQPage structured data (12 Q&As). `sitemap.xml` and `robots.txt`. |
+| Google: how-to searches | A guide page that answers the question | `docs/multiple-claude-code-accounts.html` compares CLI aliases, separate users and Switchboard, with TechArticle and FAQPage structured data. Cross-post it to dev.to with this page as the canonical URL. |
+| GitHub search and Google: repo | Repo name, description, topics, README | Description and topics above. The README opens with the problem statement and a question-style FAQ. |
+| AI assistants | Clear, crawlable summaries | `docs/llms.txt` |
+
+**After the site goes live:**
+
+1. Add the site to [Google Search Console](https://search.google.com/search-console) and submit `https://hanif-mianjee.github.io/claude-switchboard/sitemap.xml`.
+2. Do the same in Bing Webmaster Tools. ChatGPT search and Copilot use Bing's index.
+3. Check the FAQ structured data with Google's Rich Results Test.
+4. Get backlinks: the Marketplace listing, Open VSX, the GitHub repo, awesome lists and dev.to (see MARKETING.md).
+
+**Rules:**
+
+- Keep the search phrases in the first sentence of the README and of every post.
+- Ship all six screenshots; listings with media convert better.
+- Ask early users for a Marketplace rating; ratings strongly affect ranking.
+- "Claude Code" as compatibility wording is fine. See [Naming and trademark](#naming-and-trademark) for the display name.
+- Never promise to bypass usage limits.

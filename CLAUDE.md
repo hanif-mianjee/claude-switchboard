@@ -48,7 +48,10 @@ These are stated in README, SECURITY.md, the website, the welcome page and the s
 | `media/logo.svg` | Master logo (toggle + amber and violet sparks); `media/icon.png` is generated |
 | `resources/switchboard.svg` | Monochrome activity bar icon |
 | `store-assets/build-assets.js` | Generates screenshots, promo and OG images and icons (SVG → PNG via sharp). **Edit here, never the PNG/SVG outputs**; `npm run assets` |
-| `docs/index.html`, `docs/privacy.html`, `docs/img/` | Marketing site |
+| `docs/index.html`, `docs/privacy.html`, `docs/img/` | Marketing site (title, h1, FAQ and FAQPage structured data are tuned for "multiple Claude Code accounts"; keep FAQ entries and the structured data in sync) |
+| `docs/multiple-claude-code-accounts.html` | SEO guide page: CLI aliases vs separate user vs Switchboard. The canonical target for dev.to cross-posts |
+| `docs/sitemap.xml`, `docs/robots.txt`, `docs/llms.txt` | Crawling and AI-assistant summary; add new pages to the sitemap |
+| `docs/MARKETING.md` | Positioning, channels and rules, launch plan, ready-to-post copy (LinkedIn, X, Reddit, HN, Product Hunt, dev.to…) |
 | `docs/*.md` | User guide, how it works, troubleshooting, development, original plan |
 | `PUBLISHING.md` | Marketplace + Open VSX + GitHub release steps, listing copy, release notes, announcements |
 | `.bumpversion.cfg`, `scripts/bump.sh` | Versioning |

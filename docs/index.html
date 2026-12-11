@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude Switchboard — Run several Claude Code accounts in VS Code, side by side</title>
-<meta name="description" content="Free, open-source VS Code extension: use a different Claude Code account in every VS Code window at the same time, with one shared conversation history. Never reads your tokens, never edits Claude's settings, reverts cleanly on uninstall.">
+<title>Multiple Claude Code Accounts in VS Code · Claude Switchboard</title>
+<meta name="description" content="Use multiple Claude Code accounts in VS Code at once. Switch between work and personal accounts without logging out, with one shared chat history. Free, open source.">
 <link rel="canonical" href="https://hanif-mianjee.github.io/claude-switchboard/">
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
 <link rel="alternate icon" type="image/png" href="img/icon-256.png">
 <link rel="apple-touch-icon" href="img/icon-256.png">
-<meta property="og:title" content="Claude Switchboard — Every window, its own Claude">
-<meta property="og:description" content="Run several Claude Code accounts in VS Code at the same time: one account per window, one shared conversation history, nothing of Claude's touched.">
+<meta property="og:title" content="Multiple Claude Code accounts in VS Code, side by side · Claude Switchboard">
+<meta property="og:description" content="Switch between work and personal Claude Code accounts without logging out. One account per VS Code window, one shared conversation history, nothing of Claude’s touched.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://hanif-mianjee.github.io/claude-switchboard/img/og-1280x640.png">
 <meta property="og:image:width" content="1280">
@@ -18,6 +18,8 @@
 <meta property="og:image:alt" content="Claude Switchboard: two VS Code windows, each signed in to a different Claude account">
 <meta property="og:url" content="https://hanif-mianjee.github.io/claude-switchboard/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Multiple Claude Code accounts in VS Code · Claude Switchboard">
+<meta name="twitter:description" content="Switch between work and personal Claude Code accounts without logging out. Free and open source.">
 <meta name="twitter:image" content="https://hanif-mianjee.github.io/claude-switchboard/img/og-1280x640.png">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0A0E1A">
@@ -25,7 +27,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Claude Switchboard","applicationCategory":"DeveloperApplication","applicationSubCategory":"Visual Studio Code extension","operatingSystem":"macOS, Linux, Windows","softwareVersion":"0.3.1","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Use a different Claude Code account in every VS Code window at the same time, with one shared conversation history.","url":"https://hanif-mianjee.github.io/claude-switchboard/","downloadUrl":"https://marketplace.visualstudio.com/items?itemName=hanifmianjee.claude-switchboard","codeRepository":"https://github.com/hanif-mianjee/claude-switchboard"}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Claude Switchboard","applicationCategory":"DeveloperApplication","applicationSubCategory":"Visual Studio Code extension","operatingSystem":"macOS, Linux, Windows","softwareVersion":"0.3.1","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free, open-source VS Code extension to use multiple Claude Code accounts at the same time: one account per VS Code window, switch between work and personal accounts without logging out, one shared conversation history.","url":"https://hanif-mianjee.github.io/claude-switchboard/","downloadUrl":"https://marketplace.visualstudio.com/items?itemName=hanifmianjee.claude-switchboard","codeRepository":"https://github.com/hanif-mianjee/claude-switchboard","softwareRequirements":"Visual Studio Code 1.90+ (or Cursor, VSCodium, Windsurf) with the Claude Code extension","installUrl":"https://marketplace.visualstudio.com/items?itemName=hanifmianjee.claude-switchboard","screenshot":"https://hanif-mianjee.github.io/claude-switchboard/img/screenshot-1-two-windows.png","image":"https://hanif-mianjee.github.io/claude-switchboard/img/og-1280x640.png","author":{"@type":"Person","name":"Hanif Mianjee","url":"https://github.com/hanif-mianjee"},"sameAs":["https://github.com/hanif-mianjee/claude-switchboard","https://marketplace.visualstudio.com/items?itemName=hanifmianjee.claude-switchboard","https://open-vsx.org/extension/hanifmianjee/claude-switchboard"],"keywords":"Claude Code multiple accounts, switch Claude Code account, Claude Code account switcher, Claude Code profiles, work and personal Claude account, CLAUDE_CONFIG_DIR, VS Code extension","featureList":["One Claude Code account per VS Code window","Switch accounts without logging out","Shared conversation history across accounts","Default account for new windows and per-folder rules","Terminals follow the window's account","Never reads or swaps tokens; clean uninstall"]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I use two Claude Code accounts at the same time in VS Code?","acceptedAnswer":{"@type":"Answer","text":"Install Claude Switchboard, add your second account, and sign in once. Then open a second VS Code window on that account with Open in New Window as…. Each window runs Claude Code with its own account, so both can chat at once."}},{"@type":"Question","name":"How do I switch Claude Code accounts without logging out?","acceptedAnswer":{"@type":"Answer","text":"Click the account in the status bar (or press ⌘⌥⇧C / Ctrl+Alt+Shift+C) and pick another one. Each account stays signed in, so there is no /logout, /login or browser round-trip. Only that window’s extensions restart for a second."}},{"@type":"Question","name":"Why doesn’t CLAUDE_CONFIG_DIR work with the Claude Code VS Code extension?","acceptedAnswer":{"@type":"Answer","text":"The Claude Code panel inherits the environment of the VS Code window, not your terminal, so a variable set in your shell doesn’t reach it, and the claudeCode.environmentVariables setting applies to every window. Switchboard sets CLAUDE_CONFIG_DIR for each window before Claude Code starts. Read the full guide."}},{"@type":"Question","name":"Can I keep a work account and a personal account (Pro, Max, Team, Enterprise)?","acceptedAnswer":{"@type":"Answer","text":"Yes. Any accounts you can sign in to with Claude Code work: for example a personal Pro or Max plan in one window and a Team or Enterprise seat in another. Use each account within its plan’s terms."}},{"@type":"Question","name":"Is this an official Anthropic extension?","acceptedAnswer":{"@type":"Answer","text":"No. Claude Switchboard is an independent, open-source project. It is not affiliated with or endorsed by Anthropic. It works alongside the official Claude Code extension without modifying it."}},{"@type":"Question","name":"Will I lose any conversations?","acceptedAnswer":{"@type":"Answer","text":"No. Every account shares ~/.claude/projects, so all conversations appear in every account and can be resumed from any of them. Deleting an account or uninstalling keeps them too, and Doctor merges back anything that ever ended up outside the shared folder, without overwriting."}},{"@type":"Question","name":"Does it read or store my tokens?","acceptedAnswer":{"@type":"Answer","text":"Never. Sign-in is Claude Code’s own. Claude Code stores each account’s login itself (in the macOS Keychain, or a file in that account’s folder on Linux and Windows). Switchboard only checks whether a login exists, and deletes it when you delete that account."}},{"@type":"Question","name":"What happens when I uninstall?","acceptedAnswer":{"@type":"Answer","text":"It removes the extra accounts’ folders and logins, removes empty folders it created, and deletes ~/.claude-switchboard. Your Default account, ~/.claude, ~/.claude.json and every conversation stay exactly as they were. You can also do this any time with Remove All Switchboard Data…."}},{"@type":"Question","name":"Does switching restart anything?","acceptedAnswer":{"@type":"Answer","text":"Switching restarts the extensions in that window only (about a second), so Claude Code picks up the new account. Open editors stay, and other windows are not affected. A reply that is streaming at that moment is interrupted, and Claude Code offers to continue it."}},{"@type":"Question","name":"Does it work in Cursor, VSCodium or Windsurf?","acceptedAnswer":{"@type":"Answer","text":"It is published on Open VSX for editors that use it. It needs the Claude Code extension in the same editor, because it works by setting Claude Code’s config folder per window."}},{"@type":"Question","name":"Remote SSH, WSL or Dev Containers?","acceptedAnswer":{"@type":"Answer","text":"Switchboard runs where Claude Code runs. In a remote window, accounts and logins live on the remote machine, so add and sign in to them there."}},{"@type":"Question","name":"Does it work on Windows and Linux?","acceptedAnswer":{"@type":"Answer","text":"Yes. On Windows, folders are shared with junctions (no admin rights needed). Sharing individual files needs Developer Mode; without it, conversations are still shared and Doctor tells you which files aren’t."}}]}
 </script>
 <style>
   :root{
@@ -101,6 +106,7 @@
     box-shadow:0 0 0 4px rgba(45,212,191,.18);animation:blink 2.4s ease-in-out infinite}
   @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
   h1{font-size:clamp(34px,6.4vw,70px);line-height:1.05;margin:0 0 .4em;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
+  h1 .kick{display:block;font-family:var(--mono);font-size:clamp(13px,1.6vw,16px);font-weight:500;letter-spacing:.02em;color:var(--sub);margin-bottom:18px;-webkit-text-fill-color:currentColor}
   h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   .lead{font-size:clamp(16.5px,2.1vw,19.5px);color:var(--sub);max-width:660px;margin:0 auto 34px;text-wrap:balance}
   .lead b{color:var(--ink);font-weight:600}
@@ -368,6 +374,7 @@
   <a class="lk" href="#trust">Trust</a>
   <a class="lk" href="#install">Install</a>
   <a class="lk" href="#faq">FAQ</a>
+  <a class="lk" href="multiple-claude-code-accounts.html">Guide</a>
   <a class="gh" href="https://github.com/hanif-mianjee/claude-switchboard" target="_blank" rel="noopener">
     <svg width="15" height="15" aria-hidden="true"><use href="#i-gh"/></svg><span>GitHub</span>
   </a>
@@ -376,8 +383,8 @@
 <main id="main">
 <header class="hero" id="top"><div class="wrap">
   <span class="eyebrow"><span class="dot" aria-hidden="true"></span><span class="ver">v0.3.1</span><span aria-hidden="true">·</span>VS Code extension for Claude Code</span>
-  <h1>Every window,<br> <span class="g">its own Claude.</span></h1>
-  <p class="lead">Run several Claude Code accounts in VS Code <b>at the same time</b>: one account per window, <b>one shared conversation history</b>, and nothing of Claude’s touched. No more signing out and back in.</p>
+  <h1><span class="kick">Multiple Claude Code accounts in VS Code</span>Every window,<br> <span class="g">its own Claude.</span></h1>
+  <p class="lead">Run several Claude Code accounts in VS Code <b>at the same time</b>: one account per window, <b>one shared conversation history</b>, and nothing of Claude’s touched. No more <code>/logout</code> and <code>/login</code> to switch between work and personal accounts.</p>
   <div class="cta">
     <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=hanifmianjee.claude-switchboard" target="_blank" rel="noopener">
       <svg width="17" height="17" aria-hidden="true"><use href="#i-dl"/></svg>Install for VS Code
@@ -588,6 +595,10 @@
   <p class="kicker reveal">faq</p>
   <h2 class="reveal">Questions, answered</h2>
   <div class="faq reveal">
+    <details><summary>How do I use two Claude Code accounts at the same time in VS Code?</summary><div class="a"><p>Install Claude Switchboard, add your second account, and sign in once. Then open a second VS Code window on that account with <b>Open in New Window as…</b>. Each window runs Claude Code with its own account, so both can chat at once.</p></div></details>
+    <details><summary>How do I switch Claude Code accounts without logging out?</summary><div class="a"><p>Click the account in the status bar (or press <code>⌘⌥⇧C</code> / <code>Ctrl+Alt+Shift+C</code>) and pick another one. Each account stays signed in, so there is no <code>/logout</code>, <code>/login</code> or browser round-trip. Only that window’s extensions restart for a second.</p></div></details>
+    <details><summary>Why doesn’t CLAUDE_CONFIG_DIR work with the Claude Code VS Code extension?</summary><div class="a"><p>The Claude Code panel inherits the environment of the VS Code window, not your terminal, so a variable set in your shell doesn’t reach it, and the <code>claudeCode.environmentVariables</code> setting applies to every window. Switchboard sets <code>CLAUDE_CONFIG_DIR</code> for each window before Claude Code starts. <a href="multiple-claude-code-accounts.html">Read the full guide</a>.</p></div></details>
+    <details><summary>Can I keep a work account and a personal account (Pro, Max, Team, Enterprise)?</summary><div class="a"><p>Yes. Any accounts you can sign in to with Claude Code work: for example a personal Pro or Max plan in one window and a Team or Enterprise seat in another. Use each account within its plan’s terms.</p></div></details>
     <details><summary>Is this an official Anthropic extension?</summary><div class="a"><p>No. Claude Switchboard is an independent, open-source project. It is not affiliated with or endorsed by Anthropic. It works alongside the official Claude Code extension without modifying it.</p></div></details>
     <details><summary>Will I lose any conversations?</summary><div class="a"><p>No. Every account shares <code>~/.claude/projects</code>, so all conversations appear in every account and can be resumed from any of them. Deleting an account or uninstalling keeps them too, and Doctor merges back anything that ever ended up outside the shared folder, without overwriting.</p></div></details>
     <details><summary>Does it read or store my tokens?</summary><div class="a"><p>Never. Sign-in is Claude Code’s own. Claude Code stores each account’s login itself (in the macOS Keychain, or a file in that account’s folder on Linux and Windows). Switchboard only checks whether a login exists, and deletes it when you delete that account.</p></div></details>
@@ -622,6 +633,7 @@
       <a href="https://github.com/hanif-mianjee/claude-switchboard/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener">User guide</a>
       <a href="https://github.com/hanif-mianjee/claude-switchboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
       <a href="https://github.com/hanif-mianjee/claude-switchboard/issues" target="_blank" rel="noopener">Issues</a>
+      <a href="multiple-claude-code-accounts.html">Multiple accounts guide</a>
       <a href="privacy.html">Privacy</a>
     </div>
     <p class="legal">MIT © 2026 Hanif Mianjee. Unofficial — not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic.</p>
